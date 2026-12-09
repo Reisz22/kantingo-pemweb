@@ -1,0 +1,2 @@
+-- Skema database + data contoh (import lewat phpMyAdmin)
+-- TODO: isi oleh tim

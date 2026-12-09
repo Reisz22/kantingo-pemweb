@@ -1,0 +1,7 @@
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/config/database.local.php
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
