@@ -1,6 +1,6 @@
 # 📋 Pembagian Tugas & Kontrak Kerja Tim — KantinGO
 
-Dokumen ini menjadi panduan pembagian kerja untuk **5 anggota tim** (**2 Backend** + **3 Frontend**) dalam membangun aplikasi **KantinGO** menggunakan **HTML5 Semantik, Bootstrap 5, JavaScript Vanilla, PHP Native, dan MySQL (PDO)**.
+Dokumen ini menjadi panduan pembagian kerja untuk **5 anggota tim** (**2 Backend** + **3 Frontend**) dalam membangun aplikasi **KantinGO** menggunakan **HTML5 Semantik, Bootstrap 5, JavaScript Vanilla, PHP Native, dan MariaDB bawaan XAMPP (PDO)**.
 
 ## 1. Struktur Tim & Ringkasan Tanggung Jawab
 
@@ -44,11 +44,11 @@ Sebelum mulai menulis kode, seluruh anggota wajib mematuhi aturan dasar berikut:
 
   * `index.php` (entry point & redirect awal)
 
-  * `database.sql` (skema 9 tabel + data contoh/*seed*)
+  * `database.sql` (skema 9 tabel + data contoh/*seed*, kompatibel dengan MariaDB XAMPP)
 
   * `backend/config/app.php` (konstanta `BASE_URL`, `SERVICE_FEE`, path upload)
 
-  * `backend/config/database.php` (koneksi PDO dengan mode error `EXCEPTION`)
+  * `backend/config/database.php` (koneksi PDO ke MariaDB XAMPP dengan mode error `EXCEPTION`; DSN `mysql:host=localhost;port=3306;dbname=kantingo_native;charset=utf8mb4`, user `root`, password kosong)
 
 * **Includes / Helper:**
 
@@ -83,6 +83,8 @@ Sebelum mulai menulis kode, seluruh anggota wajib mematuhi aturan dasar berikut:
 1. **Database & Seed Data (`database.sql`):**
 
    * Membuat 9 tabel (`users`, `canteens`, `warungs`, `categories`, `menus`, `orders`, `order_items`, `payments`, `reviews`) beserta relasi Foreign Key.
+
+   * Menggunakan engine **InnoDB**, charset **`utf8mb4`** (collation `utf8mb4_general_ci`), serta hanya fitur yang didukung **MariaDB XAMPP**. Wajib diuji dengan import lewat phpMyAdmin XAMPP sebelum dibagikan ke tim.
 
    * Menyediakan akun demo siap pakai (1 Admin, 2 Mitra approved, 1 Mitra pending, 2 Pembeli) serta contoh kantin, kategori, warung, dan menu.
 

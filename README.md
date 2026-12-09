@@ -2,7 +2,7 @@
 
 **Aplikasi web pre-order dan pick-up makanan kantin — pilih menu, tentukan jam ambil, bayar lewat QRIS (simulasi), lalu ambil di warung tanpa antre.**
 
-> Proyek ini merupakan versi sederhana dari **KantinGO** yang dibangun ulang menggunakan **HTML5 semantik, Bootstrap 5, JavaScript vanilla, PHP Native, dan MySQL (PDO)** agar mudah dipahami dan dikembangkan oleh tim mahasiswa semester 3.
+> Proyek ini merupakan versi sederhana dari **KantinGO** yang dibangun ulang menggunakan **HTML5 semantik, Bootstrap 5, JavaScript vanilla, PHP Native, dan MariaDB bawaan XAMPP (PDO)** agar mudah dipahami dan dikembangkan oleh tim mahasiswa semester 3.
 
 ---
 
@@ -79,10 +79,10 @@ Aplikasi ini memiliki **3 peran pengguna** (`role` pada tabel `users`):
 | **Markup** | **HTML5 Semantik** (`header`, `nav`, `main`, `section`, `article`, `aside`, `figure`, `footer`) | Struktur dokumen jelas, aksesibel, mudah dibaca, dan tanpa tag usang (`<center>`, `<font>`, dll.). |
 | **Tampilan** | **Bootstrap 5** + **Bootstrap Icons** + Font **Poppins** + `kantingo.css` | Mempercepat pembuatan layout responsif (mobile & desktop), komponen kartu, modal, dan form tanpa menulis CSS panjang dari nol. `kantingo.css` hanya dipakai untuk token warna, font, dan penyesuaian tema KantinGO. |
 | **Interaktivitas Frontend** | **JavaScript Vanilla** (`app.js`) | Cukup ringan tanpa build tools (Node/Vite) untuk kebutuhan hitung mundur QRIS 15 menit, stepper jumlah item, preview gambar upload, dan konfirmasi aksi. |
-| **Backend** | **PHP Native** (PHP ≥ 8.0, tanpa framework/Composer) | Langsung berjalan di XAMPP/Laragon tanpa instalasi dependensi tambahan; alur request-response mudah dipahami mahasiswa semester 3. |
-| **Database** | **MySQL / MariaDB** via **PDO + Prepared Statements** | Bawaan XAMPP/Laragon; PDO dengan *prepared statements* melindungi aplikasi dari serangan *SQL Injection*. |
+| **Backend** | **PHP Native** (PHP ≥ 8.0, tanpa framework/Composer) | Langsung berjalan di XAMPP tanpa instalasi dependensi tambahan; alur request-response mudah dipahami mahasiswa semester 3. |
+| **Database** | **MariaDB (bawaan XAMPP)** via **PDO + Prepared Statements** | Sudah termasuk di XAMPP sehingga tidak perlu instalasi tambahan; diakses lewat phpMyAdmin XAMPP; PDO dengan *prepared statements* melindungi aplikasi dari serangan *SQL Injection*. |
 | **Validasi** | **Validasi Dua Lapis** (HTML5 + Bootstrap + PHP Server-side) | Validasi HTML5 (`required`, `type`, `minlength`, `pattern`) + class validasi Bootstrap memberi umpan balik instan di browser, sementara validasi PHP di server memastikan data tetap aman meski validasi browser dilewati. |
-| **Lingkungan** | **Lokal (XAMPP / Laragon)** | Fokus pada pembelajaran dan pengembangan lokal tanpa kerumitan deploy cloud. |
+| **Lingkungan** | **Lokal (XAMPP)** | Fokus pada pembelajaran dan pengembangan lokal tanpa kerumitan deploy cloud. |
 
 ---
 
@@ -93,14 +93,14 @@ Berikut struktur folder dan file sesuai kerangka proyek yang digunakan:
 ```text
 kantingo-pemweb/
 ├── index.php                          # Entry point: redirect ke halaman splash / home
-├── database.sql                       # Skema tabel MySQL dan data contoh (seed)
+├── database.sql                       # Skema tabel MariaDB dan data contoh (seed)
 ├── PEMBAGIAN_TUGAS.md                 # Catatan pembagian tugas & kontrak antar tim
 ├── README.md                          # Dokumentasi utama proyek ini
 │
 ├── backend/                           # Seluruh logika server, koneksi DB, model, & proses form
 │   ├── config/
 │   │   ├── app.php                    # Konstanta aplikasi (BASE_URL, biaya layanan, path upload)
-│   │   └── database.php               # Koneksi PDO ke MySQL/MariaDB
+│   │   └── database.php               # Koneksi PDO ke MariaDB (XAMPP)
 │   ├── includes/
 │   │   ├── helpers.php                # Fungsi bantu: formatRupiah(), e(), flash(), redirect(), uploadGambar()
 │   │   ├── session.php                # Manajemen session, cek login, & guard peran (customer/mitra/admin)
@@ -239,7 +239,9 @@ stateDiagram-v2
 
 ## 8. Rancangan Database
 
-Database menggunakan **MySQL / MariaDB** dengan **9 tabel inti**. Berikut rancangan relasi dan kolom pentingnya:
+Database menggunakan **MariaDB bawaan XAMPP** dengan **9 tabel inti**. Berikut rancangan relasi dan kolom pentingnya:
+
+> **Ketentuan MariaDB:** gunakan engine **InnoDB** (agar `FOREIGN KEY` dan transaksi berfungsi), charset **`utf8mb4`** dengan collation **`utf8mb4_general_ci`**, dan hindari fitur yang hanya ada di MySQL 8. Semua query harus bisa dijalankan di phpMyAdmin XAMPP.
 
 ```mermaid
 erDiagram
@@ -367,18 +369,17 @@ Tampilan mengikuti desain **KantinGO** asli dengan **Bootstrap 5** dan token di 
 ## 12. Cara Menjalankan di Lokal (Rencana)
 
 ### Kebutuhan Sistem
-- **XAMPP** atau **Laragon** (dengan **PHP ≥ 8.0** dan ekstensi `pdo_mysql`, `fileinfo` aktif)
-- **MySQL / MariaDB**
+- **XAMPP** (dengan **PHP ≥ 8.0** dan ekstensi `pdo_mysql`, `fileinfo` aktif)
+- **MariaDB** bawaan XAMPP (di Control Panel XAMPP modulnya bernama "MySQL", tetapi yang berjalan adalah MariaDB)
 - Browser modern (Chrome, Edge, atau Firefox)
 
 ### Langkah Instalasi Lokal
 1. Salin atau clone folder proyek ini ke direktori web server lokal:
    - XAMPP: `C:\xampp\htdocs\kantingo-native`
-   - Laragon: `C:\laragon\www\kantingo-native`
-2. Nyalakan modul **Apache** dan **MySQL** di XAMPP/Laragon Control Panel.
-3. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`), buat database baru bernama `kantingo_native`.
+2. Nyalakan modul **Apache** dan **MySQL** di XAMPP Control Panel (modul "MySQL" di XAMPP menjalankan MariaDB).
+3. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`), buat database baru bernama `kantingo_native` dengan collation `utf8mb4_general_ci`.
 4. Import file `database.sql` dari root proyek ke dalam database `kantingo_native`.
-5. Sesuaikan konfigurasi koneksi database di `backend/config/database.php` (host, nama database, username `root`, dan password) serta `BASE_URL` di `backend/config/app.php`.
+5. Sesuaikan konfigurasi koneksi database di `backend/config/database.php` (bawaan XAMPP: host `localhost`, port `3306`, username `root`, password kosong, nama database `kantingo_native`) serta `BASE_URL` di `backend/config/app.php`.
 6. Buka aplikasi melalui browser di alamat:
    - `http://localhost/kantingo-native/`
 
