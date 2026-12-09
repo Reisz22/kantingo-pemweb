@@ -1,2 +1,97 @@
-/* Token tema: warna, font Poppins, radius, bayangan (override Bootstrap) */
-/* TODO: isi oleh tim */
+/* === 1. VARIABEL WARNA & TIPOGRAFI === */
+:root {
+  --kg-primary: #1329C0;
+  --kg-blue-bright: #3050F5;
+  --kg-lime: #F4FF72;
+  --kg-navy: #14163A;
+  --kg-surface: #EEF1FF;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--kg-surface);
+  color: var(--kg-navy);
+}
+
+/* === 2. JARAK BAWAH MOBILE UNTUK BOTTOM NAV === */
+@media (max-width: 767.98px) {
+  body {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* === 3. KOMPONEN KARTU, TOMBOL & HEADER === */
+.card-kg {
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 16px rgba(20, 22, 58, 0.06);
+}
+
+.btn-kg {
+  background-color: var(--kg-primary);
+  border-color: var(--kg-primary);
+  color: #FFFFFF;
+  border-radius: 50rem;
+  font-weight: 600;
+}
+
+.btn-kg:hover,
+.btn-kg:focus {
+  background-color: var(--kg-blue-bright);
+  border-color: var(--kg-blue-bright);
+  color: #FFFFFF;
+}
+
+.header-kg {
+  background: linear-gradient(135deg, var(--kg-primary) 0%, var(--kg-blue-bright) 100%);
+  color: #FFFFFF;
+}
+
+.text-kg-lime {
+  color: var(--kg-lime) !important;
+}
+
+.bg-kg-primary {
+  background-color: var(--kg-primary) !important;
+}
+
+.bg-kg-lime {
+  background-color: var(--kg-lime) !important;
+  color: var(--kg-navy) !important;
+}
+
+/* === 4. BOTTOM NAVIGATION MOBILE & TOMBOL CART === */
+.bottom-nav-kg {
+  background-color: var(--kg-primary);
+  border-top-left-radius: 1.25rem;
+  border-top-right-radius: 1.25rem;
+  box-shadow: 0 -4px 18px rgba(20, 22, 58, 0.14);
+  z-index: 1030;
+}
+
+.bottom-nav-kg .nav-link-kg {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.72rem;
+  text-decoration: none;
+}
+
+.bottom-nav-kg .nav-link-kg.active {
+  color: var(--kg-lime);
+  font-weight: 600;
+}
+
+.btn-cart-fab {
+  width: 3.5rem;
+  height: 3.5rem;
+  background-color: var(--kg-lime);
+  color: var(--kg-navy);
+  border-radius: 50%;
+  margin-top: -1.6rem;
+  border: 4px solid var(--kg-surface);
+  box-shadow: 0 6px 14px rgba(20, 22, 58, 0.22);
+}
+
+.btn-cart-fab:hover {
+  color: var(--kg-navy);
+}
