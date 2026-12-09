@@ -1,3 +1,90 @@
 <?php
-// Format rupiah, e(), flash, redirect, upload gambar
-// TODO: isi oleh tim
+// Kumpulan fungsi pembantu umum
+
+// Sanitasi output teks agar aman dari serangan XSS
+function e($teks)
+{
+    return htmlspecialchars((string) $teks, ENT_QUOTES, 'UTF-8');
+}
+
+// Format angka ke format mata uang Rupiah (contoh: Rp 12.000)
+function formatRupiah($angka)
+{
+    return 'Rp ' . number_format((float) $angka, 0, ',', '.');
+}
+
+// Simpan pesan notifikasi sementara ke dalam session
+function flash($tipe, $pesan)
+{
+    $_SESSION['flash'] = [
+        'tipe' => $tipe,
+        'pesan' => $pesan,
+    ];
+}
+
+// Ambil pesan notifikasi dari session lalu langsung hapus
+function getFlash()
+{
+    if (!isset($_SESSION['flash'])) {
+        return null;
+    }
+
+    $flash = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
+// Arahkan halaman ke path relatif dari BASE_URL
+function redirect($path)
+{
+    $tujuan = BASE_URL . ltrim((string) $path, '/');
+    header('Location: ' . $tujuan);
+    exit;
+}
+
+// Upload gambar dengan validasi ekstensi, MIME asli, dan ukuran maksimal
+function uploadGambar($file, $fileLama = null)
+{
+    if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return ['file' => $fileLama, 'error' => null];
+    }
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        return ['file' => null, 'error' => 'Gagal mengupload gambar.'];
+    }
+
+    if ($file['size'] > UPLOAD_MAX_SIZE) {
+        return ['file' => null, 'error' => 'Ukuran gambar maksimal 2 MB.'];
+    }
+
+    $ekstensi = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    $ekstensiDiizinkan = ['jpg', 'jpeg', 'png', 'webp'];
+    if (!in_array($ekstensi, $ekstensiDiizinkan, true)) {
+        return ['file' => null, 'error' => 'Format gambar harus jpg, jpeg, png, atau webp.'];
+    }
+
+    $mime = mime_content_type($file['tmp_name']);
+    $mimeDiizinkan = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!in_array($mime, $mimeDiizinkan, true)) {
+        return ['file' => null, 'error' => 'Tipe file gambar tidak valid.'];
+    }
+
+    if (!is_dir(UPLOAD_DIR)) {
+        mkdir(UPLOAD_DIR, 0755, true);
+    }
+
+    $namaBaru = uniqid('img_', true) . '.' . $ekstensi;
+    if (!move_uploaded_file($file['tmp_name'], UPLOAD_DIR . $namaBaru)) {
+        return ['file' => null, 'error' => 'Gagal menyimpan file gambar ke server.'];
+    }
+
+    // Hapus file lama jika ada dan upload baru berhasil
+    if (!empty($fileLama)) {
+        $pathLama = UPLOAD_DIR . basename($fileLama);
+        if (is_file($pathLama)) {
+            unlink($pathLama);
+        }
+    }
+
+    return ['file' => $namaBaru, 'error' => null];
+}
