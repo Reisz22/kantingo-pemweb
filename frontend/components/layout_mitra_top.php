@@ -1,3 +1,3 @@
 <?php
-// Pembuka layout mitra (nav mitra)
+// Pembuka layout mitra
 // TODO: isi oleh tim

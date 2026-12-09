@@ -1,3 +1,3 @@
 <?php
-// Fungsi query tabel/modul user
+// Fungsi query modul user
 // TODO: isi oleh tim

@@ -1,3 +1,3 @@
 <?php
-// Konstanta aplikasi: BASE_URL, biaya layanan, dll
+// Konstanta aplikasi: BASE_URL, biaya layanan
 // TODO: isi oleh tim

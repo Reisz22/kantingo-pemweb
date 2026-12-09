@@ -1,2 +1,2 @@
-/* JS umum (toast, konfirmasi hapus, dll) */
+/* JS: validasi Bootstrap, stepper qty, konfirmasi hapus, countdown */
 /* TODO: isi oleh tim */

@@ -1,3 +1,3 @@
 <?php
-// Proses form: logout (hanya proses lalu redirect, tanpa HTML)
+// Proses form: logout (proses lalu redirect, tanpa HTML)
 // TODO: isi oleh tim

@@ -1,3 +1,3 @@
 <?php
-// Doctype, meta, link CSS (Bootstrap, Icons, Poppins)
+// Doctype, meta, link CSS
 // TODO: isi oleh tim

@@ -1,3 +1,3 @@
 <?php
-// Fungsi query tabel/modul review
+// Fungsi query modul review
 // TODO: isi oleh tim

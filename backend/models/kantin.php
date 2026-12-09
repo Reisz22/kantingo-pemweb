@@ -1,3 +1,3 @@
 <?php
-// Fungsi query tabel/modul kantin
+// Fungsi query modul kantin
 // TODO: isi oleh tim

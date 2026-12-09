@@ -1,3 +1,3 @@
 <?php
-// Fungsi query tabel/modul menu
+// Fungsi query modul menu
 // TODO: isi oleh tim

@@ -1,3 +1,3 @@
 <?php
-// Top nav layar md ke atas
+// Top nav desktop
 // TODO: isi oleh tim

@@ -1,3 +1,3 @@
 <?php
-// Pesan sukses/gagal (Bootstrap toast/alert)
+// Pesan sukses/gagal
 // TODO: isi oleh tim

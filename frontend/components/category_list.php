@@ -1,3 +1,3 @@
 <?php
-// Daftar kategori (chip)
+// Chip kategori
 // TODO: isi oleh tim

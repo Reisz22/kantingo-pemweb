@@ -1,3 +1,3 @@
 <?php
-// Fungsi query tabel/modul warung
+// Fungsi query modul warung
 // TODO: isi oleh tim

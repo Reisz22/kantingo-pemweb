@@ -1,3 +1,3 @@
 <?php
-// Proses form: login_proses (hanya proses lalu redirect, tanpa HTML)
+// Proses form: login_proses (proses lalu redirect, tanpa HTML)
 // TODO: isi oleh tim
