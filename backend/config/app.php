@@ -1,5 +1,6 @@
 <?php
 // Konfigurasi dasar aplikasi KantinGO
+date_default_timezone_set('Asia/Jakarta');
 
 define('BASE_URL', 'http://localhost/kantingo-native/');
 define('SERVICE_FEE', 2000);

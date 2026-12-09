@@ -50,3 +50,15 @@ function wajib_mitra_approved()
         redirect('frontend/pages/mitra/menunggu.php');
     }
 }
+
+// Mengembalikan path halaman beranda sesuai role pengguna
+function pathBerandaRole($role)
+{
+    $peta = [
+        'customer' => 'frontend/pages/customer/home.php',
+        'warung_owner' => 'frontend/pages/mitra/dashboard.php',
+        'admin' => 'frontend/pages/admin/ringkasan.php',
+    ];
+
+    return $peta[$role] ?? 'frontend/pages/auth/login.php';
+}

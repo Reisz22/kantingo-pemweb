@@ -16,6 +16,8 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $username, $password, $options);
+    // Samakan zona waktu MariaDB dengan PHP (WIB / Asia/Jakarta)
+    $pdo->exec("SET time_zone = '+07:00'");
 } catch (PDOException $e) {
     // Hentikan eksekusi jika koneksi ke database gagal
     die('Koneksi database gagal.');
