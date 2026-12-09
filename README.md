@@ -1,4 +1,4 @@
-# 🍱 KantinGO (Versi Native)
+# 🍱 KantinGO 
 
 **Aplikasi web pre-order dan pick-up makanan kantin — pilih menu, tentukan jam ambil, bayar lewat QRIS (simulasi), lalu ambil di warung tanpa antre.**
 
