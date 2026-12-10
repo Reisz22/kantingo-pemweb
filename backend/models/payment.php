@@ -1,8 +1,27 @@
 <?php
 /**
- * Model Payment (Stub Fase 1).
- * Variabel $pdo sudah tersedia lewat session.php (nanti gunakan: global $pdo;).
+ * Model Payment.
+ * Variabel $pdo sudah tersedia lewat session.php (gunakan: global $pdo;).
  */
+
+/**
+ * Menyimpan data pembayaran QRIS baru dengan status 'pending' dan batas waktu 15 menit.
+ * Parameter: $orderId (int), $code (string), $amount (int).
+ * Return: int ID payment yang baru dibuat.
+ */
+function insertPayment($orderId, $code, $amount)
+{
+    global $pdo;
+    $sql = "INSERT INTO payments (order_id, code, method, amount, status, expires_at)
+            VALUES (?, ?, 'qris', ?, 'pending', NOW() + INTERVAL 15 MINUTE)";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        (int) $orderId,
+        $code,
+        (int) $amount,
+    ]);
+    return (int) $pdo->lastInsertId();
+}
 
 /**
  * Mengambil data pembayaran berdasarkan ID pesanan.

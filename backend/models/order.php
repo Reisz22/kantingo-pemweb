@@ -1,8 +1,67 @@
 <?php
 /**
- * Model Order (Stub Fase 1).
- * Variabel $pdo sudah tersedia lewat session.php (nanti gunakan: global $pdo;).
+ * Model Order.
+ * Variabel $pdo sudah tersedia lewat session.php (gunakan: global $pdo;).
  */
+
+/**
+ * Menyimpan data pesanan baru ke tabel orders dengan status awal 'menunggu_pembayaran'.
+ * Parameter: $userId (int), $warungId (int), $orderCode (string), $pickupTime (string), $subtotal (int), $serviceFee (int), $total (int), $notes (string).
+ * Return: int ID pesanan yang baru dibuat.
+ */
+function insertOrder($userId, $warungId, $orderCode, $pickupTime, $subtotal, $serviceFee, $total, $notes)
+{
+    global $pdo;
+    $sql = "INSERT INTO orders (order_code, user_id, warung_id, pickup_time, subtotal, service_fee, total, status, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'menunggu_pembayaran', ?)";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([
+        $orderCode,
+        (int) $userId,
+        (int) $warungId,
+        $pickupTime,
+        (int) $subtotal,
+        (int) $serviceFee,
+        (int) $total,
+        $notes,
+    ]);
+    return (int) $pdo->lastInsertId();
+}
+
+/**
+ * Menyimpan satu item rincian pesanan ke tabel order_items (subtotal dihitung di fungsi).
+ * Parameter: $orderId (int), $menuId (int), $menuName (string), $qty (int), $unitPrice (int), $notes (string).
+ * Return: bool true jika berhasil disimpan.
+ */
+function insertOrderItem($orderId, $menuId, $menuName, $qty, $unitPrice, $notes)
+{
+    global $pdo;
+    $subtotal = (int) $qty * (int) $unitPrice;
+    $sql = "INSERT INTO order_items (order_id, menu_id, menu_name, quantity, unit_price, notes, subtotal)
+            VALUES (?, ?, ?, ?, ?, ?, ?)";
+    $stmt = $pdo->prepare($sql);
+    return $stmt->execute([
+        (int) $orderId,
+        (int) $menuId,
+        $menuName,
+        (int) $qty,
+        (int) $unitPrice,
+        $notes,
+        $subtotal,
+    ]);
+}
+
+/**
+ * Menghitung total seluruh pesanan untuk kebutuhan dashboard admin.
+ * Parameter: tidak ada.
+ * Return: int jumlah seluruh pesanan.
+ */
+function countAllOrders()
+{
+    global $pdo;
+    $stmt = $pdo->query("SELECT COUNT(*) FROM orders");
+    return (int) $stmt->fetchColumn();
+}
 
 /**
  * Mengambil daftar pesanan milik seorang pembeli, opsional difilter berdasarkan status.
