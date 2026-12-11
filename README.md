@@ -2,7 +2,7 @@
 
 **Aplikasi web pre-order dan pick-up makanan kantin — pilih menu, tentukan jam ambil, bayar lewat QRIS (simulasi), lalu ambil di warung tanpa antre.**
 
-> Proyek ini merupakan versi sederhana dari **KantinGO** yang dibangun ulang menggunakan **HTML5 semantik, Bootstrap 5, JavaScript vanilla, PHP Native, dan MariaDB bawaan XAMPP (PDO)** agar mudah dipahami dan dikembangkan oleh tim mahasiswa semester 3.
+> Proyek ini merupakan versi sederhana dari **KantinGO** yang dibangun ulang menggunakan **HTML5 semantik, Bootstrap 5, JavaScript vanilla, PHP pemweb, dan MariaDB bawaan XAMPP (PDO)** agar mudah dipahami dan dikembangkan oleh tim mahasiswa semester 3.
 
 ---
 
@@ -79,7 +79,7 @@ Aplikasi ini memiliki **3 peran pengguna** (`role` pada tabel `users`):
 | **Markup** | **HTML5 Semantik** (`header`, `nav`, `main`, `section`, `article`, `aside`, `figure`, `footer`) | Struktur dokumen jelas, aksesibel, mudah dibaca, dan tanpa tag usang (`<center>`, `<font>`, dll.). |
 | **Tampilan** | **Bootstrap 5** + **Bootstrap Icons** + Font **Poppins** + `kantingo.css` | Mempercepat pembuatan layout responsif (mobile & desktop), komponen kartu, modal, dan form tanpa menulis CSS panjang dari nol. `kantingo.css` hanya dipakai untuk token warna, font, dan penyesuaian tema KantinGO. |
 | **Interaktivitas Frontend** | **JavaScript Vanilla** (`app.js`) | Cukup ringan tanpa build tools (Node/Vite) untuk kebutuhan hitung mundur QRIS 15 menit, stepper jumlah item, preview gambar upload, dan konfirmasi aksi. |
-| **Backend** | **PHP Native** (PHP ≥ 8.0, tanpa framework/Composer) | Langsung berjalan di XAMPP tanpa instalasi dependensi tambahan; alur request-response mudah dipahami mahasiswa semester 3. |
+| **Backend** | **PHP pemweb** (PHP ≥ 8.0, tanpa framework/Composer) | Langsung berjalan di XAMPP tanpa instalasi dependensi tambahan; alur request-response mudah dipahami mahasiswa semester 3. |
 | **Database** | **MariaDB (bawaan XAMPP)** via **PDO + Prepared Statements** | Sudah termasuk di XAMPP sehingga tidak perlu instalasi tambahan; diakses lewat phpMyAdmin XAMPP; PDO dengan *prepared statements* melindungi aplikasi dari serangan *SQL Injection*. |
 | **Validasi** | **Validasi Dua Lapis** (HTML5 + Bootstrap + PHP Server-side) | Validasi HTML5 (`required`, `type`, `minlength`, `pattern`) + class validasi Bootstrap memberi umpan balik instan di browser, sementara validasi PHP di server memastikan data tetap aman meski validasi browser dilewati. |
 | **Lingkungan** | **Lokal (XAMPP)** | Fokus pada pembelajaran dan pengembangan lokal tanpa kerumitan deploy cloud. |
@@ -375,13 +375,13 @@ Tampilan mengikuti desain **KantinGO** asli dengan **Bootstrap 5** dan token di 
 
 ### Langkah Instalasi Lokal
 1. Salin atau clone folder proyek ini ke direktori web server lokal:
-   - XAMPP: `C:\xampp\htdocs\kantingo-native`
+   - XAMPP: `C:\xampp\htdocs\kantingo-pemweb`
 2. Nyalakan modul **Apache** dan **MySQL** di XAMPP Control Panel (modul "MySQL" di XAMPP menjalankan MariaDB).
-3. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`), buat database baru bernama `kantingo_native` dengan collation `utf8mb4_general_ci`.
-4. Import file `database.sql` dari root proyek ke dalam database `kantingo_native`.
-5. Sesuaikan konfigurasi koneksi database di `backend/config/database.php` (bawaan XAMPP: host `localhost`, port `3306`, username `root`, password kosong, nama database `kantingo_native`) serta `BASE_URL` di `backend/config/app.php`.
+3. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`), buat database baru bernama `db_kantingo` dengan collation `utf8mb4_general_ci`.
+4. Import file `database.sql` dari root proyek ke dalam database `db_kantingo`.
+5. Sesuaikan konfigurasi koneksi database di `backend/config/database.php` (bawaan XAMPP: host `localhost`, port `3306`, username `root`, password kosong, nama database `db_kantingo`) serta `BASE_URL` di `backend/config/app.php`.
 6. Buka aplikasi melalui browser di alamat:
-   - `http://localhost/kantingo-native/`
+   - `http://localhost/kantingo-pemweb/`
 
 > **Catatan:** Daftar akun demo (pembeli, mitra, dan admin) akan ditambahkan ke bagian ini setelah file `database.sql` dan data contoh (*seed*) selesai dibuat pada tahap implementasi.
 
