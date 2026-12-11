@@ -9,7 +9,7 @@ $urlKembali = $kembali ?? 'frontend/pages/customer/home.php';
 ?>"
     class="text-decoration-none text-dark">
     <?php if (!empty($menu['image_path'])) : ?>
-        <img src="<?= e(BASE_URL . 'backend/uploads/' . $menu['image_path']) ?>"
+        <img src="<?= e(urlGambar($menu['image_path'])) ?>"
             alt="<?= e($menu['name']) ?>" class="w-100 object-fit-cover" style="height: 130px;">
             <?php else : ?>
                 <div class='bg-light d-flex align-items-center jsutify-content-center text-muted" style="height: 130px;">

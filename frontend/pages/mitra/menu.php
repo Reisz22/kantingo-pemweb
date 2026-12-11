@@ -47,7 +47,7 @@ include '../../components/layout_mitra_top.php';
             <div class="d-flex p-3 gap-3">
               <!-- Foto Menu atau Placeholder -->
               <?php if ($imagePath !== ''): ?>
-                <img src="<?= e(BASE_URL . 'backend/uploads/' . $imagePath) ?>"
+                <img src="<?= e(urlGambar($imagePath)) ?>"
                      alt="<?= e($menu['name']) ?>"
                      class="rounded-3 object-fit-cover flex-shrink-0"
                      style="width: 88px; height: 88px;">

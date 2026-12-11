@@ -37,7 +37,7 @@ require_once __DIR__ . '/../../components/flash_toast.php';
     <div class="card card-kg p-3 p-md-4">
       <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center">
         <?php if (!empty($warung['logo_path'])) : ?>
-          <img src="<?= e(BASE_URL . 'backend/uploads/' . $warung['logo_path']) ?>"
+          <img src="<?= e(urlGambar($warung['logo_path'])) ?>"
                alt="<?= e($warung['name']) ?>" class="rounded-4 object-fit-cover" style="width: 96px; height: 96px;">
         <?php else : ?>
           <div class="bg-light rounded-4 d-flex align-items-center justify-content-center text-muted" style="width: 96px; height: 96px;">

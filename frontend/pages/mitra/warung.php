@@ -62,7 +62,7 @@ include '../../components/layout_mitra_top.php';
             <div class="d-flex justify-content-center mb-2">
               <?php if ($logoPath !== ''): ?>
                 <img id="previewLogo"
-                     src="<?= e(BASE_URL . 'backend/uploads/' . $logoPath) ?>"
+                     src="<?= e(urlGambar($logoPath)) ?>"
                      alt="Logo <?= e($warung['name'] ?? 'Warung') ?>"
                      class="rounded-4 border object-fit-cover"
                      style="width: 140px; height: 140px;">

@@ -7,7 +7,7 @@ $estimasi = (int) ($warung['estimated_minutes'] ?? 15);
     <a href="<?= e(BASE_URL . 'frontend/pages/customer/detail-warung.php?id=' . (int) $warung['id']) ?>"
         class="text-decoration-none text-dark d-flex flex-column h-100">
         <?php if (!empty($warung['logo_path'])) : ?>
-            <img src="<?= e(BASE_URL . 'backend/uploads/' . $warung['logo_path']) ?>"
+            <img src="<?= e(urlGambar($warung['logo_path'])) ?>"
                 alt="<?= e($warung['name']) ?>" class="w-100 object-fit-cover" style="height: 140px;">
         <?php else : ?>
             <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 140px;">

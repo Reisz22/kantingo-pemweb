@@ -113,7 +113,7 @@ include '../../components/layout_mitra_top.php';
             <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
               <?php if ($imagePath !== ''): ?>
                 <img id="previewMenu"
-                     src="<?= e(BASE_URL . 'backend/uploads/' . $imagePath) ?>"
+                     src="<?= e(urlGambar($imagePath)) ?>"
                      alt="Foto <?= e($menu['name'] ?? 'Menu') ?>"
                      class="rounded-3 border object-fit-cover"
                      style="width: 110px; height: 110px;">

@@ -32,7 +32,7 @@ require_once __DIR__ . '/../../components/flash_toast.php';
   <section class="container mb-4">
     <div class="card card-kg overflow-hidden mx-auto" style="max-width: 720px;">
       <?php if (!empty($menu['image_path'])) : ?>
-        <img src="<?= e(BASE_URL . 'backend/uploads/' . $menu['image_path']) ?>"
+        <img src="<?= e(urlGambar($menu['image_path'])) ?>"
              alt="<?= e($menu['name']) ?>" class="w-100 object-fit-cover" style="max-height: 280px;">
       <?php else : ?>
         <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 220px;">

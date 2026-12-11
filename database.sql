@@ -157,17 +157,17 @@ INSERT INTO categories (id, name, icon, sort_order) VALUES
 
 -- Warungs: 2 approved + 1 pending
 INSERT INTO warungs (id, owner_id, canteen_id, name, description, opening_hours, logo_path, estimated_minutes, rating_avg, review_count, status, rejection_reason, is_open) VALUES
-(1, 2, 1, 'Warung Bu Sari', 'Spesialis ayam geprek, nasi goreng, dan lauk rumahan hangat.', '07:00 - 16:00', NULL, 12, 4.80, 15, 'approved', NULL, 1),
-(2, 3, 2, 'Kedai Mie & Kopi Mas Budi', 'Aneka mie ayam, kopi susu kekinian, dan camilan gorengan hangat.', '08:00 - 17:00', NULL, 15, 4.65, 10, 'approved', NULL, 1),
-(3, 4, 1, 'Warung Seblak Teh Rina', 'Seblak kuah pedas dan jajanan khas Bandung.', '09:00 - 16:00', NULL, 15, 0.00, 0, 'pending', NULL, 0);
+(1, 2, 1, 'Warung Bu Sari', 'Spesialis ayam geprek, nasi goreng, dan lauk rumahan hangat.', '07:00 - 16:00', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&auto=format&fit=crop&q=80', 12, 4.80, 15, 'approved', NULL, 1),
+(2, 3, 2, 'Kedai Mie & Kopi Mas Budi', 'Aneka mie ayam, kopi susu kekinian, dan camilan gorengan hangat.', '08:00 - 17:00', 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&auto=format&fit=crop&q=80', 15, 4.65, 10, 'approved', NULL, 1),
+(3, 4, 1, 'Warung Seblak Teh Rina', 'Seblak kuah pedas dan jajanan khas Bandung.', '09:00 - 16:00', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&auto=format&fit=crop&q=80', 15, 0.00, 0, 'pending', NULL, 0);
 
 -- Menus: 8 menu
 INSERT INTO menus (id, warung_id, category_id, name, description, price, image_path, is_available, sold_count) VALUES
-(1, 1, 1, 'Nasi Ayam Geprek Sambal Bawang', 'Ayam goreng tepung renyah digeprek dengan sambal bawang pedas dan nasi hangat.', 15000, NULL, 1, 42),
-(2, 1, 1, 'Nasi Goreng Spesial', 'Nasi goreng kampung dengan telur mata sapi, suwiran ayam, dan kerupuk.', 16000, NULL, 1, 28),
-(3, 1, 2, 'Es Teh Manis Jumbo', 'Teh melati seduh segar dengan es batu dan gula asli.', 4000, NULL, 1, 65),
-(4, 1, 4, 'Paket Geprek + Es Teh', 'Paket hemat nasi ayam geprek lengkap dengan es teh manis.', 18000, NULL, 1, 34),
-(5, 2, 1, 'Mie Ayam Bakso Komplit', 'Mie kenyal dengan topping ayam kecap, sawi hijau, dan 3 butir bakso sapi.', 14000, NULL, 1, 31),
-(6, 2, 2, 'Es Kopi Susu Gula Aren', 'Espresso house blend dengan susu segar dan gula aren.', 12000, NULL, 1, 50),
-(7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, NULL, 1, 19),
-(8, 2, 3, 'Tahu Crispy Sambal Kecap', 'Tahu goreng dadu renyah disajikan dengan cocolan sambal kecap pedas.', 7000, NULL, 1, 22);
+(1, 1, 1, 'Nasi Ayam Geprek Sambal Bawang', 'Ayam goreng tepung renyah digeprek dengan sambal bawang pedas dan nasi hangat.', 15000, 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&auto=format&fit=crop&q=80', 1, 42),
+(2, 1, 1, 'Nasi Goreng Spesial', 'Nasi goreng kampung dengan telur mata sapi, suwiran ayam, dan kerupuk.', 16000, 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&auto=format&fit=crop&q=80', 1, 28),
+(3, 1, 2, 'Es Teh Manis Jumbo', 'Teh melati seduh segar dengan es batu dan gula asli.', 4000, 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&auto=format&fit=crop&q=80', 1, 65),
+(4, 1, 4, 'Paket Geprek + Es Teh', 'Paket hemat nasi ayam geprek lengkap dengan es teh manis.', 18000, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=600&auto=format&fit=crop&q=80', 1, 34),
+(5, 2, 1, 'Mie Ayam Bakso Komplit', 'Mie kenyal dengan topping ayam kecap, sawi hijau, dan 3 butir bakso sapi.', 14000, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&auto=format&fit=crop&q=80', 1, 31),
+(6, 2, 2, 'Es Kopi Susu Gula Aren', 'Espresso house blend dengan susu segar dan gula aren.', 12000, 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&auto=format&fit=crop&q=80', 1, 50),
+(7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, 'https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?w=600&auto=format&fit=crop&q=80', 1, 19),
+(8, 2, 3, 'Tahu Crispy Sambal Kecap', 'Tahu goreng dadu renyah disajikan dengan cocolan sambal kecap pedas.', 7000, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80', 1, 22);

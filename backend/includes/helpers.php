@@ -34,6 +34,18 @@ function getFlash()
     return $flash;
 }
 
+// Kembalikan URL gambar yang valid (mendukung URL eksternal maupun file lokal di uploads/)
+function urlGambar($path)
+{
+    if (empty($path)) {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    return BASE_URL . 'backend/uploads/' . ltrim($path, '/');
+}
+
 // Arahkan halaman ke path relatif dari BASE_URL
 function redirect($path)
 {
@@ -78,8 +90,8 @@ function uploadGambar($file, $fileLama = null)
         return ['file' => null, 'error' => 'Gagal menyimpan file gambar ke server.'];
     }
 
-    // Hapus file lama jika ada dan upload baru berhasil
-    if (!empty($fileLama)) {
+    // Hapus file lama jika ada di folder uploads dan upload baru berhasil
+    if (!empty($fileLama) && !preg_match('#^https?://#i', $fileLama)) {
         $pathLama = UPLOAD_DIR . basename($fileLama);
         if (is_file($pathLama)) {
             unlink($pathLama);
