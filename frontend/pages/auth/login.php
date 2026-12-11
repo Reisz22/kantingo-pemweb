@@ -51,4 +51,4 @@ require_once __DIR__ . '/../../components/flash_toast.php';
         });
     });
 </script>
-<?php require_once __DIR__ . '/../../component/scripts.php'; ?>
+<?php require_once __DIR__ . '/../../components/scripts.php'; ?>

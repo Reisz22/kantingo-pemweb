@@ -3,11 +3,11 @@ require_once __DIR__ . '/../../../backend/includes/session.php';
 require_once __DIR__ . '/../../../backend/models/kantin.php';
 
 if (currentUser()) {
-    header('Location: ' . BASE_URL . pathBerandaRole(currentUser()['Role']));
+    header('Location: ' . BASE_URL . pathBerandaRole(currentUser()['role']));
     exit;
 }
 
-$daftarKantin = getAllCanteen(true);
+$daftarKantin = getAllCanteens(true);
 $judul = 'Daftar Akun - KantinGO';
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/flash_toast.php';

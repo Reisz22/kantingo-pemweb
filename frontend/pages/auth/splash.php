@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../../backend/includes/session.php';
 
 if (currentUser()) {
     header('Location: ' . BASE_URL . pathBerandaRole(currentUser()['role']));
