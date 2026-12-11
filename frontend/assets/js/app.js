@@ -107,15 +107,16 @@ function initStepper() {
 }
 
 /**
- * Hitung mundur MM:SS tiap detik hingga 00:00 lalu jalankan saatSelesai().
+ * Hitung mundur MM:SS tiap detik berdasarkan sisa detik dari server hingga 00:00 lalu jalankan saatSelesai().
  */
-function mulaiHitungMundur(elemen, expiresAtMs, saatSelesai) {
+function mulaiHitungMundur(elemen, sisaDetikAwal, saatSelesai) {
     if (!elemen) return null;
 
     let timer = null;
+    const targetSelesaiMs = Date.now() + (Math.max(0, Number(sisaDetikAwal) || 0) * 1000);
 
     const perbarui = () => {
-        const sisaDetik = Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000));
+        const sisaDetik = Math.max(0, Math.ceil((targetSelesaiMs - Date.now()) / 1000));
         const menit = String(Math.floor(sisaDetik / 60)).padStart(2, '0');
         const detik = String(sisaDetik % 60).padStart(2, '0');
         elemen.textContent = `${menit}:${detik}`;
@@ -135,19 +136,45 @@ function mulaiHitungMundur(elemen, expiresAtMs, saatSelesai) {
 }
 
 /**
- * Aktifkan hitung mundur otomatis pada elemen [data-expires-at] dan nonaktifkan [data-tombol-bayar] saat habis.
+ * Aktifkan hitung mundur otomatis pada elemen [data-sisa-detik] dan nonaktifkan [data-tombol-bayar] saat habis.
  */
 function initHitungMundur() {
-    const daftarTimer = document.querySelectorAll('[data-expires-at]');
+    const daftarTimer = document.querySelectorAll('[data-sisa-detik]');
     daftarTimer.forEach((elemen) => {
-        const expiresAtMs = Number(elemen.dataset.expiresAt);
-        if (Number.isNaN(expiresAtMs)) return;
+        const sisaDetik = Number(elemen.dataset.sisaDetik);
+        if (Number.isNaN(sisaDetik)) return;
 
-        mulaiHitungMundur(elemen, expiresAtMs, () => {
+        mulaiHitungMundur(elemen, sisaDetik, () => {
             document.querySelectorAll('[data-tombol-bayar]').forEach((tombol) => {
                 tombol.disabled = true;
             });
+            document.querySelectorAll('[data-pesan-kadaluarsa]').forEach((pesan) => {
+                pesan.classList.remove('d-none');
+            });
         });
+    });
+}
+
+/**
+ * Validasi kecocokan input konfirmasi password dengan input [data-cocok-dengan="#idTarget"].
+ */
+function initKonfirmasiPassword() {
+    const daftarKonfirmasi = document.querySelectorAll('[data-cocok-dengan]');
+    daftarKonfirmasi.forEach((inputKonfirmasi) => {
+        const selectorTarget = inputKonfirmasi.dataset.cocokDengan;
+        const inputTarget = selectorTarget ? document.querySelector(selectorTarget) : null;
+        if (!inputTarget) return;
+
+        const cekKecocokan = () => {
+            if (inputKonfirmasi.value !== '' && inputKonfirmasi.value !== inputTarget.value) {
+                inputKonfirmasi.setCustomValidity('Konfirmasi tidak cocok');
+            } else {
+                inputKonfirmasi.setCustomValidity('');
+            }
+        };
+
+        inputKonfirmasi.addEventListener('input', cekKecocokan);
+        inputTarget.addEventListener('input', cekKecocokan);
     });
 }
 
@@ -158,4 +185,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initPreviewGambar();
     initStepper();
     initHitungMundur();
+    initKonfirmasiPassword();
 });
