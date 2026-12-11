@@ -49,10 +49,9 @@ function updateUserProfil($id, $name, $phone)
 }
 
 // Memperbarui password user dengan hash baru
-function updateUserPassword($id, $passwordBaru)
+function updateUserPassword($id, $passwordHash)
 {
     global $pdo;
-    $hash = password_hash($passwordBaru, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare('UPDATE users SET password = ? WHERE id = ?');
-    return $stmt->execute([$hash, $id]);
+    return $stmt->execute([$passwordHash, $id]);
 }
