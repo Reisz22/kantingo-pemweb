@@ -24,10 +24,10 @@ $kembaliKe    = BASE_URL . 'frontend/pages/customer/detail-warung.php?id=' . (in
 
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar_desktop.php';
-require_once __DIR__ . '/../../components/flash_toast.php';
 ?>
 <main>
   <?php require __DIR__ . '/../../components/page_header.php'; ?>
+  <?php require_once __DIR__ . '/../../components/flash_toast.php'; ?>
 
   <section class="container mb-4">
     <div class="card card-kg overflow-hidden mx-auto" style="max-width: 720px;">

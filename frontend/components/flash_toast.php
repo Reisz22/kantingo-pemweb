@@ -12,7 +12,7 @@ if (!empty($flash)) :
     default             => 'alert-info',
   };
 ?>
-  <aside class="container mt-3" aria-live="polite">
+  <aside class="container my-3" aria-live="polite">
     <div class="alert <?= e($kelasAlert) ?> alert-dismissible fade show rounded-4 shadow-sm mb-0" role="alert">
       <?= e($pesan) ?>
       <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>

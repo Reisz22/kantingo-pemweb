@@ -27,10 +27,10 @@ $kembali      = 'frontend/pages/customer/detail-warung.php?id=' . $id;
 
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar_desktop.php';
-require_once __DIR__ . '/../../components/flash_toast.php';
 ?>
 <main>
   <?php require __DIR__ . '/../../components/page_header.php'; ?>
+  <?php require_once __DIR__ . '/../../components/flash_toast.php'; ?>
 
   <!-- Info Warung -->
   <section class="container mb-4">

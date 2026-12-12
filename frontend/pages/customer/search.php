@@ -20,10 +20,10 @@ $kembali      = 'frontend/pages/customer/search.php?' . http_build_query($_GET);
 
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar_desktop.php';
-require_once __DIR__ . '/../../components/flash_toast.php';
 ?>
 <main>
   <?php require __DIR__ . '/../../components/page_header.php'; ?>
+  <?php require_once __DIR__ . '/../../components/flash_toast.php'; ?>
   <?php require __DIR__ . '/../../components/search_bar.php'; ?>
   <?php require __DIR__ . '/../../components/category_list.php'; ?>
 

@@ -16,10 +16,10 @@ $kembali   = 'frontend/pages/customer/home.php';
 
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar_desktop.php';
-require_once __DIR__ . '/../../components/flash_toast.php';
 ?>
 <main>
   <?php require __DIR__ . '/../../components/home_header.php'; ?>
+  <?php require_once __DIR__ . '/../../components/flash_toast.php'; ?>
   <?php require __DIR__ . '/../../components/search_bar.php'; ?>
   <?php require __DIR__ . '/../../components/category_list.php'; ?>
 

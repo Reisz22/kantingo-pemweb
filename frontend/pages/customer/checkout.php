@@ -38,10 +38,10 @@ $kembaliKe    = BASE_URL . 'frontend/pages/customer/cart.php';
 
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar_desktop.php';
-require_once __DIR__ . '/../../components/flash_toast.php';
 ?>
 <main>
   <?php require __DIR__ . '/../../components/page_header.php'; ?>
+  <?php require_once __DIR__ . '/../../components/flash_toast.php'; ?>
 
   <section class="container mb-5" aria-label="Ringkasan dan Form Checkout">
     <div class="row g-4">
