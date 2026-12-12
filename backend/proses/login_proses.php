@@ -31,8 +31,6 @@ $_SESSION['user'] = [
     'role' => $user['role'],
 ];
 
-flash('success', 'Selamat datang kembali, ' . $user['name'] . '!');
-
 if ($user['role'] === 'warung_owner') {
     $warung = getWarungByOwnerId($user['id']);
     if (!$warung || $warung['status'] !== 'approved') {
