@@ -60,19 +60,19 @@ include '../../components/layout_mitra_top.php';
 
               <div class="flex-grow-1 min-w-0">
                 <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                  <h2 class="h6 fw-bold mb-0 text-truncate"><?= e($menu['name']) ?></h2>
-                  <span class="badge rounded-pill <?= $tersedia ? 'bg-success' : 'bg-secondary' ?>">
+                  <h2 class="h6 fw-bold mb-0 min-w-0 text-break"><?= e($menu['name']) ?></h2>
+                  <span class="badge rounded-pill flex-shrink-0 <?= $tersedia ? 'bg-success' : 'bg-secondary' ?>">
                     <?= $tersedia ? 'Tersedia' : 'Habis' ?>
                   </span>
                 </div>
 
-                <div class="small text-muted mb-1"><?= e($menu['category_name'] ?? '-') ?></div>
+                <div class="small text-muted mb-1 text-break"><?= e($menu['category_name'] ?? '-') ?></div>
                 <div class="fw-bold text-primary"><?= e(formatRupiah($menu['price'])) ?></div>
               </div>
             </div>
 
             <?php if (!empty($menu['description'])): ?>
-              <div class="px-3 pb-2 small text-muted"><?= e($menu['description']) ?></div>
+              <div class="px-3 pb-2 small text-muted text-break"><?= e($menu['description']) ?></div>
             <?php endif; ?>
 
             <div class="card-footer bg-white border-top-0 pt-0 pb-3 px-3 mt-auto d-flex justify-content-end gap-2">

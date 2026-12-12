@@ -14,7 +14,13 @@ wajib_role('warung_owner');
 wajib_mitra_approved();
 
 $jumlahRaw = trim((string) ($_POST['jumlah'] ?? ''));
-if (!ctype_digit($jumlahRaw) || (int) $jumlahRaw <= 0) {
+if (!preg_match('/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/', $jumlahRaw)) {
+    flash('error', 'Format nominal pencairan tidak valid. Gunakan angka atau pemisah ribuan titik (contoh: 10.000).');
+    redirect('frontend/pages/mitra/pencairan.php');
+}
+
+$jumlah = (int) str_replace('.', '', $jumlahRaw);
+if ($jumlah <= 0) {
     flash('error', 'Nominal pencairan harus berupa bilangan bulat lebih dari 0.');
     redirect('frontend/pages/mitra/pencairan.php');
 }
@@ -26,6 +32,6 @@ if (!$warung) {
     redirect('frontend/pages/mitra/pencairan.php');
 }
 
-$hasil = ajukanPencairan($warung['id'], (int) $jumlahRaw);
+$hasil = ajukanPencairan($warung['id'], $jumlah);
 flash($hasil['ok'] ? 'success' : 'error', $hasil['pesan']);
 redirect('frontend/pages/mitra/pencairan.php');

@@ -132,17 +132,18 @@ include '../../components/layout_mitra_top.php';
                 novalidate>
             <div class="mb-3">
               <label for="jumlahPencairan" class="form-label fw-semibold">Jumlah Pencairan (Rp)</label>
-              <input type="number"
+              <input type="text"
                      class="form-control rounded-3"
                      id="jumlahPencairan"
                      name="jumlah"
-                     min="<?= (int) MIN_PENCAIRAN ?>"
-                     max="<?= $saldo ?>"
-                     placeholder="Masukkan nominal pencairan"
+                     inputmode="numeric"
+                     data-min="<?= (int) MIN_PENCAIRAN ?>"
+                     data-max="<?= $saldo ?>"
+                     placeholder="Contoh: 10.000 atau 10000"
                      required
                      <?= $bisaTarik ? '' : 'disabled' ?>>
               <div class="invalid-feedback">
-                Masukkan nominal antara <?= e(formatRupiah(MIN_PENCAIRAN)) ?> hingga <?= e(formatRupiah($saldo)) ?>.
+                Masukkan nominal antara <?= e(formatRupiah(MIN_PENCAIRAN)) ?> hingga <?= e(formatRupiah($saldo)) ?> (contoh: 10.000).
               </div>
             </div>
 
@@ -226,5 +227,45 @@ include '../../components/layout_mitra_top.php';
     <?php endif; ?>
   </section>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const inputJumlah = document.getElementById('jumlahPencairan');
+  if (!inputJumlah) return;
+
+  const min = Number(inputJumlah.dataset.min || 0);
+  const max = Number(inputJumlah.dataset.max || 0);
+  const polaNominal = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/;
+
+  const validasiNominal = () => {
+    const nilaiBersih = inputJumlah.value.replace(/[^0-9.]/g, '');
+    if (nilaiBersih !== inputJumlah.value) {
+      inputJumlah.value = nilaiBersih;
+    }
+
+    const nilai = nilaiBersih.trim();
+    if (nilai === '') {
+      inputJumlah.setCustomValidity('');
+      return;
+    }
+
+    if (!polaNominal.test(nilai)) {
+      inputJumlah.setCustomValidity('Format nominal tidak valid.');
+      return;
+    }
+
+    const angka = Number(nilai.replace(/\./g, ''));
+    if (!Number.isFinite(angka) || angka < min || angka > max) {
+      inputJumlah.setCustomValidity('Nominal di luar batas yang diizinkan.');
+      return;
+    }
+
+    inputJumlah.setCustomValidity('');
+  };
+
+  inputJumlah.addEventListener('input', validasiNominal);
+  validasiNominal();
+});
+</script>
 
 <?php include '../../components/layout_mitra_bottom.php'; ?>
