@@ -8,7 +8,7 @@ $id   = (int) ($_GET['id'] ?? 0);
 $menu = $id > 0 ? getMenuById($id) : null;
 
 if (!$menu) {
-  setFlash('error', 'Menu tidak ditemukan.');
+  flash('error', 'Menu tidak ditemukan.');
   header('Location: ' . BASE_URL . 'frontend/pages/customer/home.php');
   exit;
 }

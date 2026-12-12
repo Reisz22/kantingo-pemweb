@@ -10,7 +10,7 @@ $id     = (int) ($_GET['id'] ?? 0);
 $warung = $id > 0 ? getWarungById($id) : null;
 
 if (!$warung) {
-  setFlash('error', 'Warung tidak ditemukan.');
+  flash('error', 'Warung tidak ditemukan.');
   header('Location: ' . BASE_URL . 'frontend/pages/customer/warung.php');
   exit;
 }

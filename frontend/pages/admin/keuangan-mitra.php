@@ -16,7 +16,7 @@ $id     = (int) ($_GET['id'] ?? 0);
 $warung = $id > 0 ? getWarungById($id) : null;
 
 if (!$warung) {
-  setFlash('error', 'Mitra warung tidak ditemukan.');
+  flash('error', 'Mitra warung tidak ditemukan.');
   header('Location: ' . BASE_URL . 'frontend/pages/admin/keuangan.php');
   exit;
 }

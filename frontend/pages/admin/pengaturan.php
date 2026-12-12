@@ -1,7 +1,7 @@
 <?php
 // Halaman admin: pengaturan biaya layanan (service fee) dinamis
 require_once '../../../backend/includes/session.php';
-
+require_once '../../../backend/models/setting.php';
 // Guard: hanya admin yang boleh mengakses halaman ini
 wajib_role('admin');
 

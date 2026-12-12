@@ -1,7 +1,7 @@
 <?php
 // Halaman admin: audit trace seluruh mutasi wallet (platform dan mitra)
 require_once '../../../backend/includes/session.php';
-
+require_once '../../../backend/models/keuangan.php';
 // Guard: hanya admin yang boleh mengakses halaman ini
 wajib_role('admin');
 
