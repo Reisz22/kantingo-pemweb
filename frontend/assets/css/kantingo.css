@@ -11,6 +11,13 @@ body {
   font-family: 'Poppins', sans-serif;
   background-color: var(--kg-surface);
   color: var(--kg-navy);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
 }
 
 /* === 2. JARAK BAWAH MOBILE UNTUK BOTTOM NAV === */

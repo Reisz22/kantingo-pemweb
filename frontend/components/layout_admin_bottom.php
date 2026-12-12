@@ -23,6 +23,8 @@ $lainnyaAktif = array_key_exists($aktif, $daftarMenuLainnya);
   <div class="d-md-none py-4" aria-hidden="true"></div>
 </main>
 
+<?php include __DIR__ . '/footer.php'; ?>
+
 <!-- Bottom Navigation Mobile (< md): 4 menu utama + Lainnya -->
 <nav class="d-md-none fixed-bottom bottom-nav-kg px-2 py-2" aria-label="Navigasi Mobile Admin">
   <div class="d-flex justify-content-around align-items-center">

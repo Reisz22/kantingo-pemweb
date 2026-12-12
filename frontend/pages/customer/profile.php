@@ -81,6 +81,7 @@ require_once __DIR__ . '/../../components/flash_toast.php';
   </section>
 </main>
 <?php
+require_once __DIR__ . '/../../components/footer.php';
 require_once __DIR__ . '/../../components/bottom_nav.php';
 require_once __DIR__ . '/../../components/scripts.php';
 ?>
