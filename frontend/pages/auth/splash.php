@@ -11,12 +11,14 @@ require_once __DIR__ . '/../../components/head.php';
 ?>
 <main class="min-vh-100 header-kg d-flex align-items-center justify-content-center p-4">
     <section class="text-center" style="max-width: 420px;">
-        <div class="bg-white bg-opacity-10 rounded-circle d-inline-flex p-4 mb-3">
-            <i class="bi bi-bag-check-fill text-kg-lime display-4"></i>
+        <div class="mb-3">
+            <img src="<?= e(BASE_URL . 'frontend/assets/img/logo-kantingo.png') ?>"
+                 alt="Logo KantinGO"
+                 class="img-fluid"
+                 style="width: 110px; height: 110px; object-fit: contain;">
         </div>
-        <h1 class="display-5 fw-extrabold mb-2">Kantin<span class="text-kg-lime">GO</span></h1>
-        <p class="opacity-75 mb-4">Pesan makanan kantin kampus lebih cepat, tanpa antre panjang.</p>
-
+        <h1 class="display-5 fw-bold mb-2">Kantin<span class="text-kg-lime">GO</span></h1>
+        <p class="opacity-75 mb-4">Pesan dulu baru letsGO!!</p>
         <div class="d-grid gap-2">
             <a href="<?=e (BASE_URL . 'frontend/pages/auth/login.php') ?>"
                class="btn bg-kg-lime rounded-pill fw-bold py-2">Masuk</a>
