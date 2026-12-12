@@ -19,7 +19,7 @@ $subtotal = 0;
 foreach ($items as $item) {
     $subtotal += ((int) ($item['harga'] ?? 0)) * ((int) ($item['qty'] ?? 0));
 }
-$biayaLayanan = SERVICE_FEE;
+$biayaLayanan = getServiceFee();
 $total = $subtotal + $biayaLayanan;
 
 $judul        = 'Keranjang - KantinGO';
