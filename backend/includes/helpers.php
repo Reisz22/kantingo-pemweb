@@ -46,10 +46,24 @@ function urlGambar($path)
     return BASE_URL . 'backend/uploads/' . ltrim($path, '/');
 }
 
-// Arahkan halaman ke path relatif dari BASE_URL
+// Arahkan halaman ke path relatif dari BASE_URL (dengan dukungan URL bersih)
 function redirect($path)
 {
-    $tujuan = BASE_URL . ltrim((string) $path, '/');
+    $bersih = ltrim((string) $path, '/');
+
+    // Pisahkan path dan query string agar query string tetap terbawa
+    $bagian = explode('?', $bersih, 2);
+    $jalur = $bagian[0];
+    $query = isset($bagian[1]) ? '?' . $bagian[1] : '';
+
+    // Ubah path halaman auth dan role ke format URL pendek
+    if (preg_match('#^frontend/pages/auth/([A-Za-z0-9_-]+)\.php$#', $jalur, $m)) {
+        $jalur = $m[1];
+    } elseif (preg_match('#^frontend/pages/(customer|mitra|admin)/([A-Za-z0-9_-]+)\.php$#', $jalur, $m)) {
+        $jalur = $m[1] . '/' . $m[2];
+    }
+
+    $tujuan = BASE_URL . $jalur . $query;
     header('Location: ' . $tujuan);
     exit;
 }

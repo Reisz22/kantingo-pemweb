@@ -1,0 +1,24 @@
+# Konfigurasi URL bersih dan keamanan folder internal KantinGO
+Options -Indexes -MultiViews
+RewriteEngine On
+RewriteBase /kantingo-pemweb/
+
+# Halaman error -> 404.php (403 juga ditampilkan sebagai 404)
+ErrorDocument 404 /kantingo-pemweb/404.php
+ErrorDocument 403 /kantingo-pemweb/404.php
+
+# Folder internal backend tidak boleh dibuka lewat browser
+RewriteRule ^backend/(config|includes|models)/ - [F,L]
+
+# 1) Redirect URL lama (frontend/pages/...) -> URL pendek, hanya GET (302 selama pengembangan)
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/[^\s?]*frontend/pages/
+RewriteRule ^frontend/pages/auth/([A-Za-z0-9_-]+)(\.php)?$ $1 [R,L]
+
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/[^\s?]*frontend/pages/
+RewriteRule ^frontend/pages/(customer|mitra|admin)/([A-Za-z0-9_-]+)(\.php)?$ $1/$2 [R,L]
+
+# 2) Rewrite URL pendek -> file PHP asli (jika file tidak ada -> otomatis 404)
+RewriteRule ^(login|register|splash)/?$ frontend/pages/auth/$1.php [L]
+RewriteRule ^(customer|mitra|admin)/([A-Za-z0-9_-]+)/?$ frontend/pages/$1/$2.php [L]
