@@ -8,7 +8,7 @@ if (!$cart || empty($cart['items']) || empty($cart['warung_id'])) {
 }
 
 require_once __DIR__ . '/../../../backend/models/warung.php';
-
+require_once __DIR__ . '/../../../backend/models/setting.php';
 $warungId = (int) $cart['warung_id'];
 $warung = getWarungById($warungId);
 $namaWarung = $warung['name'] ?? 'Warung';

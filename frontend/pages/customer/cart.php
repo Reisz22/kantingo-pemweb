@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../../backend/includes/session.php';
 wajib_role('customer');
 
 require_once __DIR__ . '/../../../backend/models/warung.php';
+require_once __DIR__ . '/../../../backend/models/setting.php';
 
 $cart = $_SESSION['cart'] ?? ['warung_id' => 0, 'items' => []];
 $items = $cart['items'] ?? [];
