@@ -1,7 +1,7 @@
 <?php
 // Halaman mitra: pengaturan rekening bank, pengajuan tarik saldo, dan riwayat pencairan
 require_once '../../../backend/includes/session.php';
-
+require_once '../../../backend/models/keuangan.php';
 // Guard: wajib mitra yang warungnya sudah disetujui
 wajib_role('warung_owner');
 wajib_mitra_approved();
