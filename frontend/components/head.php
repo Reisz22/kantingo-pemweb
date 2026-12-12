@@ -8,6 +8,7 @@ $judulHalaman = $judul ?? 'KantinGO';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($judulHalaman) ?></title>
+  <link rel="icon" type="image/png" href="<?= e(BASE_URL . 'frontend/assets/img/logo-kantingo.png') ?>">
 
   <!-- Google Fonts: Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
