@@ -1,5 +1,5 @@
 <?php
-/**
+/**Reis
  * Model Review.
  * Variabel $pdo sudah tersedia lewat session.php (gunakan: global $pdo;).
  */

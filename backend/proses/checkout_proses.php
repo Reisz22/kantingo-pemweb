@@ -1,5 +1,5 @@
 <?php
-/**
+/**Reis
  * Proses checkout pesanan pembeli: hitung ulang di server & simpan dalam transaksi DB.
  */
 
@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/includes/session.php';
 require_once dirname(__DIR__) . '/models/menu.php';
 require_once dirname(__DIR__) . '/models/order.php';
 require_once dirname(__DIR__) . '/models/payment.php';
+require_once dirname(__DIR__) . '/models/setting.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/customer/checkout.php');
@@ -80,7 +81,7 @@ foreach ($cart['items'] as $item) {
     ];
 }
 
-$serviceFee = SERVICE_FEE;
+$serviceFee = (int) getServiceFee();
 $total = $subtotal + $serviceFee;
 $user = currentUser();
 

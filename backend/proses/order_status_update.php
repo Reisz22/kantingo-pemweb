@@ -1,10 +1,11 @@
 <?php
-/**
+/**Reis
  * Proses update status pesanan oleh Mitra (hanya dari 'diproses' menjadi 'siap').
  */
 
 require_once dirname(__DIR__) . '/includes/session.php';
 require_once dirname(__DIR__) . '/models/order.php';
+require_once dirname(__DIR__) . '/models/wallet.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/mitra/pesanan.php');
@@ -33,10 +34,24 @@ if ($order['status'] !== 'diproses') {
     redirect('frontend/pages/mitra/pesanan.php');
 }
 
-if (ubahStatusOrder($orderId, 'diproses', 'siap')) {
-    flash('success', 'Pesanan berhasil ditandai siap diambil.');
-} else {
-    flash('error', 'Gagal mengubah status pesanan.');
+try {
+    $pdo->beginTransaction();
+
+    if (!ubahStatusOrder($orderId, 'diproses', 'siap')) {
+        $pdo->rollBack();
+        flash('error', 'Gagal mengubah status pesanan.');
+        redirect('frontend/pages/mitra/pesanan.php');
+    }
+
+    kreditSaldoMitra($orderId);
+    $pdo->commit();
+
+    flash('success', 'Pesanan siap diambil. ' . formatRupiah($order['subtotal']) . ' masuk ke saldo Anda.');
+} catch (Exception $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    flash('error', 'Gagal memproses status pesanan dan kredit saldo.');
 }
 
 redirect('frontend/pages/mitra/pesanan.php');

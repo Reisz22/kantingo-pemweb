@@ -1,8 +1,10 @@
 <?php
-/**
+/**Reis
  * Model Payment.
  * Variabel $pdo sudah tersedia lewat session.php (gunakan: global $pdo;).
  */
+
+require_once __DIR__ . '/wallet.php';
 
 /**
  * Menyimpan data pembayaran QRIS baru dengan status 'pending' dan batas waktu 15 menit.
@@ -108,6 +110,8 @@ function tandaiPembayaranLunas($orderId)
             $pdo->rollBack();
             return false;
         }
+
+        catatDanaMasukPembayaran($orderId);
 
         $pdo->commit();
         return true;

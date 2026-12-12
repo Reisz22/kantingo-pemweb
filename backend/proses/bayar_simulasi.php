@@ -1,5 +1,5 @@
 <?php
-/**
+/**Reis
  * Proses simulasi pembayaran QRIS oleh pembeli.
  */
 
