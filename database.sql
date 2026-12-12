@@ -220,7 +220,7 @@ INSERT INTO menus (id, warung_id, category_id, name, description, price, image_p
 (4, 1, 4, 'Paket Geprek + Es Teh', 'Paket hemat nasi ayam geprek lengkap dengan es teh manis.', 18000, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=600&auto=format&fit=crop&q=80', 1, 34),
 (5, 2, 1, 'Mie Ayam Bakso Komplit', 'Mie kenyal dengan topping ayam kecap, sawi hijau, dan 3 butir bakso sapi.', 14000, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&auto=format&fit=crop&q=80', 1, 31),
 (6, 2, 2, 'Es Kopi Susu Gula Aren', 'Espresso house blend dengan susu segar dan gula aren.', 12000, 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&auto=format&fit=crop&q=80', 1, 50),
-(7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, 'https://unsplash.com/photos/a-basket-filled-with-fried-food-on-top-of-a-wooden-table-QwgKqp_UVbg', 1, 19),
+(7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, 'https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?w=600&auto=format&fit=crop&q=80', 1, 19),
 (8, 2, 3, 'Tahu Crispy Sambal Kecap', 'Tahu goreng dadu renyah disajikan dengan cocolan sambal kecap pedas.', 7000, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80', 1, 22);
 
 -- Settings default
