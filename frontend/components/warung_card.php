@@ -1,6 +1,6 @@
 <?php
 $isBuka = (int) ($warung['is_open'] ?? 0) === 1;
-$rating = number_format((float) ($warung['rating-avg'] ?? ($warung['rating'] ?? 0)), 1);
+$rating = number_format((float) ($warung['rating_avg'] ?? ($warung['rating'] ?? 0)), 1);
 $estimasi = (int) ($warung['estimated_minutes'] ?? 15);
 ?>
 <article class="card card-kg h-100 overflow-hidden">
