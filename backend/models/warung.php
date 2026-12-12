@@ -129,3 +129,15 @@ function toggleBukaWarung($id, $ownerId)
     );
     return $stmt->execute([$id, $ownerId]);
 }
+
+// Memperbarui rekening bank pencairan milik warung
+function updateRekeningWarung($warungId, $bank, $noRek, $atasNama)
+{
+    global $pdo;
+    $stmt = $pdo->prepare(
+        'UPDATE warungs
+         SET bank_name = ?, bank_account_number = ?, bank_account_name = ?
+         WHERE id = ?'
+    );
+    return $stmt->execute([$bank, $noRek, $atasNama, (int) $warungId]);
+}

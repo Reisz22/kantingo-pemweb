@@ -46,6 +46,10 @@ CREATE TABLE warungs (
     status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
     rejection_reason TEXT NULL,
     is_open TINYINT(1) NOT NULL DEFAULT 1,
+    wallet_balance INT UNSIGNED NOT NULL DEFAULT 0,
+    bank_name VARCHAR(50) NULL,
+    bank_account_number VARCHAR(30) NULL,
+    bank_account_name VARCHAR(100) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_warungs_owner FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_warungs_canteen FOREIGN KEY (canteen_id) REFERENCES canteens(id) ON DELETE RESTRICT ON UPDATE CASCADE
@@ -130,6 +134,53 @@ CREATE TABLE reviews (
     CONSTRAINT fk_reviews_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- 10. Tabel settings (pengaturan aplikasi)
+CREATE TABLE settings (
+    setting_key VARCHAR(50) PRIMARY KEY,
+    setting_value VARCHAR(255) NOT NULL,
+    updated_by INT UNSIGNED NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_settings_updated_by FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 11. Tabel withdrawals (pengajuan pencairan dana mitra)
+CREATE TABLE withdrawals (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    warung_id INT UNSIGNED NOT NULL,
+    amount INT UNSIGNED NOT NULL,
+    status ENUM('pending', 'paid', 'rejected') NOT NULL DEFAULT 'pending',
+    bank_name VARCHAR(50) NOT NULL,
+    bank_account_number VARCHAR(30) NOT NULL,
+    bank_account_name VARCHAR(100) NOT NULL,
+    requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    processed_at DATETIME NULL,
+    processed_by INT UNSIGNED NULL,
+    reference_note VARCHAR(255) NULL,
+    rejection_reason VARCHAR(255) NULL,
+    CONSTRAINT fk_withdrawals_warung FOREIGN KEY (warung_id) REFERENCES warungs(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_withdrawals_processed_by FOREIGN KEY (processed_by) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 12. Tabel wallet_transactions (ledger mutasi wallet, hanya tambah)
+CREATE TABLE wallet_transactions (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    wallet ENUM('platform', 'warung') NOT NULL,
+    warung_id INT UNSIGNED NULL,
+    order_id INT UNSIGNED NULL,
+    withdrawal_id INT UNSIGNED NULL,
+    entry_type ENUM('payment_received', 'merchant_credit', 'withdrawal_request', 'withdrawal_refund') NOT NULL,
+    direction ENUM('in', 'out') NOT NULL,
+    amount INT UNSIGNED NOT NULL,
+    balance_after INT UNSIGNED NULL,
+    description VARCHAR(255) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_wallet_tx_order_entry (order_id, wallet, entry_type),
+    INDEX idx_wallet_tx_warung_created (warung_id, created_at),
+    CONSTRAINT fk_wallet_tx_warung FOREIGN KEY (warung_id) REFERENCES warungs(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_wallet_tx_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_wallet_tx_withdrawal FOREIGN KEY (withdrawal_id) REFERENCES withdrawals(id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- ============================================================
 -- SEED DATA DEMO (Password semua akun: password123)
 -- ============================================================
@@ -171,3 +222,7 @@ INSERT INTO menus (id, warung_id, category_id, name, description, price, image_p
 (6, 2, 2, 'Es Kopi Susu Gula Aren', 'Espresso house blend dengan susu segar dan gula aren.', 12000, 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&auto=format&fit=crop&q=80', 1, 50),
 (7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, 'https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?w=600&auto=format&fit=crop&q=80', 1, 19),
 (8, 2, 3, 'Tahu Crispy Sambal Kecap', 'Tahu goreng dadu renyah disajikan dengan cocolan sambal kecap pedas.', 7000, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80', 1, 22);
+
+-- Settings default
+INSERT INTO settings (setting_key, setting_value) VALUES
+('service_fee', '2000');
