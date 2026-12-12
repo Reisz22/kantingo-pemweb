@@ -2,6 +2,8 @@
 // Halaman mitra: dashboard ringkasan statistik dan status warung
 require_once '../../../backend/includes/session.php';
 require_once '../../../backend/models/order.php';
+require_once '../../../backend/models/wallet.php';
+require_once '../../../backend/models/keuangan.php';
 
 // Guard: wajib mitra yang warungnya sudah disetujui
 wajib_role('warung_owner');
@@ -11,10 +13,13 @@ $user = currentUser();
 $warung = getWarungByOwnerId($user['id']);
 $warungId = $warung ? (int) $warung['id'] : 0;
 
-// Ambil statistik ringkas mitra dari model order
+// Ambil statistik ringkas mitra dari model order dan ringkasan keuangan mitra
 $statistik = $warungId > 0
   ? getDashboardStatsMitra($warungId)
   : ['pesanan_masuk' => 0, 'pesanan_selesai' => 0, 'total_menu' => 0];
+$keuanganMitra = $warungId > 0
+  ? getRingkasanKeuanganMitra($warungId)
+  : ['saldo' => 0];
 
 $sedangBuka = !empty($warung['is_open']);
 $namaWarung = $warung['name'] ?? 'Warung Anda';
@@ -95,6 +100,19 @@ include '../../components/layout_mitra_top.php';
           </div>
         </div>
       </article>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <a href="<?= e(BASE_URL . 'frontend/pages/mitra/keuangan.php') ?>"
+         class="text-decoration-none d-block h-100">
+        <?php
+        $statJudul = 'Saldo Tersedia';
+        $statNilai = formatRupiah($keuanganMitra['saldo'] ?? 0);
+        $statIkon  = 'bi-wallet2';
+        $statWarna = 'success';
+        include '../../components/stat_card.php';
+        ?>
+      </a>
     </div>
   </div>
 

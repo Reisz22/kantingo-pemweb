@@ -7,6 +7,7 @@ $daftarMenuMitra = [
   'dashboard' => ['label' => 'Dashboard', 'ikon' => 'bi-speedometer2', 'url' => 'frontend/pages/mitra/dashboard.php'],
   'pesanan'   => ['label' => 'Pesanan',   'ikon' => 'bi-receipt',      'url' => 'frontend/pages/mitra/pesanan.php'],
   'menu'      => ['label' => 'Menu',      'ikon' => 'bi-grid-fill',    'url' => 'frontend/pages/mitra/menu.php'],
+  'keuangan'  => ['label' => 'Keuangan',  'ikon' => 'bi-wallet2',      'url' => 'frontend/pages/mitra/keuangan.php'],
   'warung'    => ['label' => 'Warung',    'ikon' => 'bi-shop',         'url' => 'frontend/pages/mitra/warung.php'],
 ];
 ?>

@@ -110,12 +110,15 @@ include '../../components/layout_mitra_top.php';
                   <div>
                     <span class="small text-muted d-block">Total Pesanan</span>
                     <span class="fw-bold fs-5 text-primary"><?= e(formatRupiah($order['total'])) ?></span>
+                    <div class="small text-success fw-semibold mt-1">
+                      Masuk saldo setelah Siap: <?= e(formatRupiah($order['subtotal'])) ?>
+                    </div>
                   </div>
 
                   <form method="post"
                         action="<?= e(BASE_URL . 'backend/proses/order_status_update.php') ?>"
                         class="m-0"
-                        data-konfirmasi="Tandai pesanan ini siap diambil pembeli?">
+                        data-konfirmasi="Pesanan sudah disiapkan? <?= e(formatRupiah($order['subtotal'])) ?> akan masuk ke saldo Anda.">
                     <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
                     <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
                       <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Tandai Siap Diambil

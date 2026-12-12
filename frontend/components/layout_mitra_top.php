@@ -9,6 +9,7 @@ $daftarMenuMitra = [
   'dashboard' => ['label' => 'Dashboard', 'url' => 'frontend/pages/mitra/dashboard.php'],
   'pesanan'   => ['label' => 'Pesanan',   'url' => 'frontend/pages/mitra/pesanan.php'],
   'menu'      => ['label' => 'Menu',      'url' => 'frontend/pages/mitra/menu.php'],
+  'keuangan'  => ['label' => 'Keuangan',  'url' => 'frontend/pages/mitra/keuangan.php'],
   'warung'    => ['label' => 'Warung',    'url' => 'frontend/pages/mitra/warung.php'],
 ];
 
