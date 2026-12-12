@@ -96,9 +96,10 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
                   </div>
 
                   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                    <!-- Form ubah jumlah item -->
+                    <!-- Form ubah jumlah item (otomatis tersimpan saat diubah) -->
                     <form action="<?= e(BASE_URL . 'backend/proses/keranjang_proses.php') ?>"
                           method="POST"
+                          data-auto-submit="true"
                           class="d-flex align-items-center gap-2">
                       <input type="hidden" name="aksi" value="update_qty">
                       <input type="hidden" name="menu_id" value="<?= e((string) $menuId) ?>">
@@ -110,9 +111,6 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
                       $stepperMax   = 20;
                       require __DIR__ . '/../../components/qty_stepper.php';
                       ?>
-                      <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                        Simpan Jumlah
-                      </button>
                     </form>
 
                     <!-- Form hapus satu item -->

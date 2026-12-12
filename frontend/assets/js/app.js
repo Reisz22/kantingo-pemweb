@@ -103,6 +103,11 @@ function initStepper() {
         } else if (nilai > max) {
             input.value = max;
         }
+
+        const formAuto = input.closest('form[data-auto-submit]');
+        if (formAuto) {
+            formAuto.submit();
+        }
     });
 }
 
