@@ -51,6 +51,14 @@ main {
   color: #FFFFFF;
 }
 
+.btn-outline-primary.bg-white:hover,
+.btn-outline-primary.bg-white:focus,
+.btn-outline-primary.bg-white:active {
+  background-color: var(--kg-primary) !important;
+  border-color: var(--kg-primary) !important;
+  color: #FFFFFF !important;
+}
+
 .header-kg {
   background: linear-gradient(135deg, var(--kg-primary) 0%, var(--kg-blue-bright) 100%);
   color: #FFFFFF;
