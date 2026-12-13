@@ -46,33 +46,30 @@ Aplikasi ini memiliki **3 peran pengguna** (`role` pada tabel `users`):
 
 | Peran | Nilai `role` | Hak Akses & Kemampuan |
 |---|---|---|
-| 👤 **Pembeli** | `customer` | Daftar & login, jelajah kantin/warung, cari menu, tambah ke keranjang, checkout dengan pilih jam ambil, bayar QRIS simulasi (batas 15 menit), pantau status pesanan & lihat struk, konfirmasi ambil pesanan, beri rating/ulasan, serta edit profil & ganti password. |
-| 🏪 **Mitra / Pemilik Warung** | `warung_owner` | Daftar sebagai mitra (status awal `pending` menunggu persetujuan admin), melihat dashboard ringkasan, kelola pesanan masuk (`diproses` → `siap`), CRUD menu (termasuk upload gambar), serta atur profil warung dan status buka/tutup. |
-| 🛡️ **Admin** | `admin` | Melihat ringkasan statistik platform, menyetujui (`approved`) atau menolak (`rejected`) pendaftaran mitra baru, serta CRUD data gedung kantin dan kategori menu. |
+| 👤 **Pembeli** | `customer` | Daftar & login, jelajah kantin/warung, cari menu, tambah ke keranjang (auto-save), checkout dengan pilih jam ambil, bayar QRIS simulasi (batas 15 menit), pantau status pesanan & lihat struk, konfirmasi ambil pesanan, beri rating/ulasan, serta edit profil & ganti password. |
+| 🏪 **Mitra / Pemilik Warung** | `warung_owner` | Daftar sebagai mitra (status awal `pending` menunggu persetujuan admin), melihat dashboard ringkasan (pesanan, saldo, rating & ulasan), kelola pesanan masuk (`diproses` → `siap`), CRUD menu (termasuk upload gambar), atur profil warung & status buka/tutup, serta kelola rekening bank, mutasi keuangan, dan pengajuan pencairan dana. |
+| 🛡️ **Admin** | `admin` | Melihat ringkasan statistik platform, menyetujui (`approved`) atau menolak (`rejected`) pendaftaran mitra baru, CRUD gedung kantin dan kategori menu, memantau keuangan platform & mitra, verifikasi pencairan dana mitra, audit pembukuan saldo, serta mengatur biaya layanan. |
 
 ---
 
 ## 3. Fitur yang Dikerjakan & Tidak Dikerjakan
 
-### Fitur yang Dikerjakan (Fokus Utama)
+### Fitur yang Dikerjakan
 - **Autentikasi:** Halaman splash, login, register (pembeli atau mitra). Mitra baru berstatus `pending` dan diarahkan ke halaman tunggu sampai disetujui admin.
 - **Katalog & Pencarian (Pembeli):** Beranda (pencarian, daftar kategori, daftar warung), daftar warung, detail warung + daftar menu, serta detail menu.
-- **Keranjang & Transaksi (Pembeli):** Keranjang berbasis PHP Session, checkout (pilih jam ambil & catatan), halaman pembayaran QRIS simulasi dengan hitung mundur 15 menit, halaman status pesanan, detail pesanan / struk, konfirmasi ambil pesanan, dan form ulasan.
+- **Keranjang & Transaksi (Pembeli):** Keranjang berbasis PHP Session (otomatis tersimpan saat jumlah diubah), checkout (pilih jam ambil & catatan), halaman pembayaran QRIS simulasi dengan hitung mundur 15 menit, halaman status pesanan, detail pesanan / struk, konfirmasi ambil pesanan, dan form ulasan.
 - **Profil Pembeli:** Lihat profil, edit profil, dan ganti password.
-- **Manajemen Mitra:** Dashboard statistik singkat, daftar pesanan masuk & tombol ubah status (`diproses` → `siap`), CRUD menu (tambah, edit, hapus, upload gambar), serta pengaturan profil warung & toggle buka/tutup.
+- **Manajemen Mitra:** Dashboard statistik (pesanan masuk/selesai, total menu, saldo tersedia, rating & ulasan pembeli), daftar pesanan masuk & tombol ubah status (`diproses` → `siap`), CRUD menu (tambah, edit, hapus, upload gambar), serta pengaturan profil warung & toggle buka/tutup.
+- **Wallet & Keuangan:** Pencatatan mutasi dana platform saat pembayaran lunas, penerusan subtotal ke saldo warung saat pesanan `siap` (biaya layanan tetap di platform), pengaturan rekening bank mitra, pengajuan pencairan dana mitra, serta verifikasi/penolakan pencairan, laporan keuangan, audit pembukuan, dan pengaturan biaya layanan oleh Admin.
 - **Manajemen Admin:** Ringkasan jumlah pengguna/warung/pesanan, persetujuan mitra (`setujui`/`tolak`), CRUD kantin, dan CRUD kategori (menggunakan modal Bootstrap).
-- **CRUD Minimal:** Menu, Kantin, Kategori, Ulasan, Pesanan, dan Profil.
 
 ### Fitur yang Sengaja Tidak Dikerjakan
 | Fitur | Alasan Tidak Dikerjakan |
 |---|---|
 | **Poin & Voucher** | Menyederhanakan alur checkout agar fokus ke transaksi inti pre-order & pembayaran. |
-| **Dompet & Penarikan Dana Mitra** | Membutuhkan logika mutasi saldo, *pessimistic locking*, dan pencairan bank yang terlalu kompleks untuk versi dasar. |
 | **Notifikasi Real-time / In-app** | Status pesanan sudah cukup dipantau langsung melalui halaman Status dan Pesanan Masuk. |
 | **Verifikasi OTP Email** | Membutuhkan konfigurasi server SMTP eksternal; registrasi langsung aktif untuk pembeli dan langsung masuk antrean approval untuk mitra. |
 | **Payment Gateway Asli (Midtrans/Xendit)** | Memerlukan akun merchant dan webhook publik; diganti dengan halaman **simulasi bayar QRIS** lokal. |
-
-> **Catatan:** Beberapa file placeholder di kerangka repo (seperti `voucher.php`, `voucher-saya.php`, `notifications.php`, `dompet.php`, serta model `voucher.php`, `wallet.php`, `notification.php`) merupakan sisa pemetaan dari repo referensi dan **tidak diimplementasikan** pada versi sederhana ini.
 
 ---
 
@@ -96,14 +93,16 @@ Berikut struktur folder dan file sesuai kerangka proyek yang digunakan:
 
 ```text
 kantingo-pemweb/
-├── index.php                          # Entry point: redirect ke halaman splash / home
-├── database.sql                       # Skema tabel MariaDB dan data contoh (seed)
+├── .htaccess                          # Konfigurasi URL bersih, proteksi backend/, & ErrorDocument 404
+├── 404.php                            # Halaman error 404/403
+├── index.php                          # Entry point: redirect ke halaman splash / beranda sesuai role
+├── db_kantingo.sql                    # Skema 12 tabel MariaDB dan data contoh (seed)
 ├── PEMBAGIAN_TUGAS.md                 # Catatan pembagian tugas & kontrak antar tim
 ├── README.md                          # Dokumentasi utama proyek ini
 │
 ├── backend/                           # Seluruh logika server, koneksi DB, model, & proses form
 │   ├── config/
-│   │   ├── app.php                    # Konstanta aplikasi (BASE_URL, biaya layanan, path upload)
+│   │   ├── app.php                    # Konstanta aplikasi (BASE_URL, SERVICE_FEE, MIN_PENCAIRAN, UPLOAD_DIR)
 │   │   └── database.php               # Koneksi PDO ke MariaDB (XAMPP)
 │   ├── includes/
 │   │   ├── helpers.php                # Fungsi bantu: formatRupiah(), e(), flash(), redirect(), uploadGambar()
@@ -112,39 +111,43 @@ kantingo-pemweb/
 │   ├── models/                        # Kumpulan fungsi query SQL (PDO) per entitas
 │   │   ├── user.php                   # Query data user (login, register, update profil/password)
 │   │   ├── kantin.php                 # Query CRUD gedung kantin
-│   │   ├── warung.php                 # Query warung (daftar, detail, approval mitra, toggle buka/tutup)
+│   │   ├── warung.php                 # Query warung (daftar, detail, approval mitra, rekening, toggle buka/tutup)
 │   │   ├── kategori.php               # Query CRUD kategori menu
 │   │   ├── menu.php                   # Query CRUD menu warung & pencarian
 │   │   ├── order.php                  # Query buat pesanan, item pesanan, daftar & ubah status pesanan
-│   │   ├── payment.php                # Query buat & update pembayaran QRIS simulasi
-│   │   ├── review.php                 # Query simpan & tampilkan ulasan warung
-│   │   ├── notification.php           # (Placeholder - di luar cakupan versi sederhana)
-│   │   ├── voucher.php                # (Placeholder - di luar cakupan versi sederhana)
-│   │   └── wallet.php                 # (Placeholder - di luar cakupan versi sederhana)
+│   │   ├── payment.php                # Query buat, cek kedaluwarsa, & pelunasan pembayaran QRIS simulasi
+│   │   ├── review.php                 # Query simpan, hapus, & hitung ulang rating ulasan warung
+│   │   ├── wallet.php                 # Query pergerakan dana (pembayaran masuk, kredit mitra, pencairan)
+│   │   ├── keuangan.php               # Query laporan keuangan platform, mitra, mutasi, & audit saldo
+│   │   └── setting.php                # Query pengaturan sistem (biaya layanan / service_fee)
 │   ├── proses/                        # Handler form POST -> validasi -> query -> redirect + flash message
 │   │   ├── login_proses.php           # Proses login user & arahkan sesuai role
 │   │   ├── register_proses.php        # Proses daftar pembeli atau mitra baru
 │   │   ├── logout.php                 # Hapus session & redirect ke login
 │   │   ├── keranjang_proses.php       # Tambah, ubah jumlah, atau hapus item di session keranjang
 │   │   ├── checkout_proses.php        # Simpan order & payment pending dari keranjang
-│   │   ├── bayar_simulasi.php         # Simulasi pelunasan QRIS (ubah status -> diproses)
+│   │   ├── bayar_simulasi.php         # Simulasi pelunasan QRIS (status -> diproses & catat dana masuk)
 │   │   ├── konfirmasi_ambil.php       # Pembeli konfirmasi pesanan sudah diambil (siap -> selesai)
-│   │   ├── review_simpan.php          # Simpan rating & ulasan pembeli
-│   │   ├── review_hapus.php           # Hapus ulasan (jika diizinkan)
+│   │   ├── review_simpan.php          # Simpan rating & ulasan pembeli + hitung ulang rating warung
+│   │   ├── review_hapus.php           # Hapus ulasan pembeli + hitung ulang rating warung
 │   │   ├── profile_update.php         # Update nama, nomor HP, atau data profil
 │   │   ├── password_update.php        # Ganti password akun
 │   │   ├── menu_simpan.php            # Tambah/edit menu mitra beserta upload gambar
 │   │   ├── menu_hapus.php             # Hapus menu milik mitra
-│   │   ├── order_status_update.php    # Mitra ubah status pesanan (diproses -> siap)
+│   │   ├── order_status_update.php    # Mitra ubah status pesanan (diproses -> siap & kredit saldo mitra)
 │   │   ├── warung_update.php          # Mitra update profil & jam buka warung
 │   │   ├── warung_toggle.php          # Mitra ubah status warung buka/tutup
+│   │   ├── rekening_simpan.php        # Mitra simpan/ubah rekening bank pencairan
+│   │   ├── pencairan_ajukan.php       # Mitra ajukan pencairan saldo
 │   │   ├── mitra_setujui.php          # Admin setujui pendaftaran mitra (pending -> approved)
 │   │   ├── mitra_tolak.php            # Admin tolak pendaftaran mitra (pending -> rejected)
 │   │   ├── kantin_simpan.php          # Admin tambah/edit gedung kantin
 │   │   ├── kantin_hapus.php           # Admin hapus gedung kantin
 │   │   ├── kategori_simpan.php        # Admin tambah/edit kategori menu
 │   │   ├── kategori_hapus.php         # Admin hapus kategori menu
-│   │   └── (*_proses.php lainnya)     # File alternatif/cadangan di kerangka (disesuaikan saat tahap 2)
+│   │   ├── pencairan_selesai.php      # Admin tandai pencairan mitra selesai dibayar
+│   │   ├── pencairan_tolak.php        # Admin tolak pencairan mitra & kembalikan saldo
+│   │   └── pengaturan_simpan.php      # Admin ubah pengaturan biaya layanan
 │   ├── sql/                           # Cadangan file SQL tambahan jika diperlukan
 │   └── uploads/                       # Tempat menyimpan file gambar menu/warung yang diupload
 │
@@ -153,13 +156,11 @@ kantingo-pemweb/
     │   ├── css/
     │   │   └── kantingo.css           # Token warna tema, font Poppins, rounded card, bottom nav
     │   ├── js/
-    │   │   ├── app.js                 # Script utama: timer QRIS, stepper qty, preview foto, konfirmasi
-    │   │   ├── keranjang.js           # (Opsional/cadangan logika keranjang sisi klien)
-    │   │   └── validasi.js            # (Opsional/cadangan validasi Bootstrap)
-    │   ├── img/                       # Aset gambar statis (logo KantinGO, ilustrasi, placeholder)
+    │   │   └── app.js                 # Script utama: timer QRIS, stepper qty auto-submit, preview foto, konfirmasi
+    │   ├── img/                       # Aset gambar statis (logo-kantingo.png untuk splash & favicon)
     │   └── vendor/                    # Aset lokal Bootstrap/Icons jika tidak memakai CDN
     ├── components/                    # Komponen UI reusable (di-include di halaman)
-    │   ├── head.php                   # Tag <!DOCTYPE html>, <head>, Bootstrap CSS, kantingo.css
+    │   ├── head.php                   # Tag <!DOCTYPE html>, <head>, favicon, Bootstrap CSS, kantingo.css
     │   ├── scripts.php                # Tag <script> Bootstrap JS & app.js sebelum </body>
     │   ├── navbar_desktop.php         # Navigasi atas (TopNav) khusus layar desktop (md ke atas)
     │   ├── bottom_nav.php             # Navigasi bawah mobile warna primary + tombol Cart lime menonjol
@@ -171,14 +172,18 @@ kantingo-pemweb/
     │   ├── menu_card.php              # Kartu menu (foto, nama, deskripsi, harga, tombol tambah)
     │   ├── qty_stepper.php            # Kontrol tombol kurang/jumlah/tambah
     │   ├── star_rating.php            # Tampilan bintang rating
+    │   ├── stat_card.php              # Kartu ringkasan statistik (dashboard/keuangan)
+    │   ├── status_badge.php           # Badge status pesanan/pencairan
     │   ├── pill_tabs.php              # Tab navigasi berbentuk pil (mis. status pesanan)
-    │   ├── floating_cart_button.php   # Tombol keranjang melayang (jika dibutuhkan di detail warung)
+    │   ├── filter_mutasi.php          # Filter tanggal & jenis mutasi keuangan
+    │   ├── tabel_mutasi.php           # Tabel riwayat mutasi wallet
+    │   ├── pagination.php             # Komponen paginasi tabel
     │   ├── flash_toast.php            # Komponen alert/toast untuk menampilkan pesan sukses/error dari session
-    │   ├── footer.php                 # Footer halaman desktop
+    │   ├── footer.php                 # Footer sticky halaman desktop
     │   ├── layout_mitra_top.php       # Pembuka layout khusus halaman Mitra (header + nav mitra)
-    │   ├── layout_mitra_bottom.php    # Penutup layout khusus halaman Mitra (bottom nav mitra + scripts)
-    │   ├── layout_admin_top.php       # Pembuka layout khusus halaman Admin (header + nav admin)
-    │   └── layout_admin_bottom.php    # Penutup layout khusus halaman Admin (+ scripts)
+    │   ├── layout_mitra_bottom.php    # Penutup layout khusus halaman Mitra (footer, bottom nav, scripts)
+    │   ├── layout_admin_top.php       # Pembuka layout khusus halaman Admin (header + dropdown Lainnya)
+    │   └── layout_admin_bottom.php    # Penutup layout khusus halaman Admin (footer, bottom nav, scripts)
     └── pages/                         # Halaman-halaman aplikasi berdasarkan peran
         ├── auth/                      # Halaman publik/autentikasi
         ├── customer/                  # Halaman khusus pembeli
@@ -224,6 +229,13 @@ Untuk menjaga kode tetap bersih dan mudah dibagi antara tim frontend dan backend
 4. Pesanan yang sudah lunas (`diproses`) muncul di halaman **Pesanan Masuk** (`pesanan.php`).
 5. Setelah makanan selesai disiapkan, mitra menekan tombol **"Tandai Siap Diambil"** sehingga status berubah menjadi `siap`.
 
+### Alur Keuangan & Pencairan (Wallet)
+1. Saat pembeli melunasi QRIS (`bayar_simulasi.php`), total pembayaran (`total = subtotal + service_fee`) dicatat masuk ke **wallet platform** (`payment_received`) dan masih tertahan.
+2. Saat mitra menandai pesanan `siap` (`order_status_update.php`), nominal `subtotal` diteruskan ke `wallet_balance` warung (`merchant_credit`), sementara `service_fee` tetap menjadi pendapatan platform.
+3. Saat pembeli menekan **"Konfirmasi Ambil"** (`selesai`), saldo wallet tidak berubah lagi.
+4. Mitra melengkapi data rekening bank dan mengajukan pencairan saldo (`pencairan.php` → `pencairan_ajukan.php`); saldo warung langsung terpotong secara atomik (`withdrawal_request`).
+5. Admin memverifikasi pengajuan di halaman **Pencairan** (`admin/pencairan.php`): jika disetujui (`paid`), status diperbarui dengan catatan referensi; jika ditolak (`rejected`), saldo otomatis dikembalikan ke warung (`withdrawal_refund`).
+
 ### Diagram Alur Status Pesanan
 
 ```mermaid
@@ -243,7 +255,7 @@ stateDiagram-v2
 
 ## 8. Rancangan Database
 
-Database menggunakan **MariaDB bawaan XAMPP** dengan **9 tabel inti**. Berikut rancangan relasi dan kolom pentingnya:
+Database menggunakan **MariaDB bawaan XAMPP** dengan **12 tabel** (lihat `db_kantingo.sql`). Berikut rancangan relasi dan kolom pentingnya:
 
 > **Ketentuan MariaDB:** gunakan engine **InnoDB** (agar `FOREIGN KEY` dan transaksi berfungsi), charset **`utf8mb4`** dengan collation **`utf8mb4_general_ci`**, dan hindari fitur yang hanya ada di MySQL 8. Semua query harus bisa dijalankan di phpMyAdmin XAMPP.
 
@@ -256,11 +268,15 @@ erDiagram
     warungs ||--o{ menus : "menjual (warung_id)"
     warungs ||--o{ orders : "menerima (warung_id)"
     warungs ||--o{ reviews : "dinilai (warung_id)"
+    warungs ||--o{ wallet_transactions : "mutasi (warung_id)"
+    warungs ||--o{ withdrawals : "pencairan (warung_id)"
     categories ||--o{ menus : "mengelompokkan (category_id)"
     orders ||--|{ order_items : "berisi (order_id)"
     menus ||--o{ order_items : "referensi (menu_id)"
     orders ||--o{ payments : "dibayar (order_id)"
     orders ||--o| reviews : "diulas (order_id)"
+    orders ||--o{ wallet_transactions : "tercatat (order_id)"
+    withdrawals ||--o{ wallet_transactions : "tercatat (withdrawal_id)"
 ```
 
 ### Daftar Tabel & Kolom Penting
@@ -269,13 +285,16 @@ erDiagram
 |---|---|---|
 | **`users`** | `id` (PK), `name`, `email` (UNIQUE), `phone`, `password`, `role` (`customer`, `warung_owner`, `admin`), `created_at` | Menyimpan akun seluruh peran pengguna. |
 | **`canteens`** | `id` (PK), `name`, `location`, `description`, `is_active`, `created_at` | Data gedung atau area kantin (dikelola Admin). |
-| **`warungs`** | `id` (PK), `owner_id` (FK → `users.id`), `canteen_id` (FK → `canteens.id`), `name`, `description`, `opening_hours`, `logo_path`, `estimated_minutes`, `rating_avg`, `review_count`, `status` (`pending`, `approved`, `rejected`), `rejection_reason`, `is_open`, `created_at` | Data stan warung milik mitra. `status` menentukan apakah mitra sudah disetujui Admin. |
+| **`warungs`** | `id` (PK), `owner_id` (FK → `users.id`), `canteen_id` (FK → `canteens.id`), `name`, `description`, `opening_hours`, `logo_path`, `estimated_minutes`, `rating_avg`, `review_count`, `wallet_balance`, `bank_name`, `bank_account_number`, `bank_account_name`, `status` (`pending`, `approved`, `rejected`), `rejection_reason`, `is_open`, `created_at` | Data stan warung milik mitra, termasuk saldo wallet dan rekening bank pencairan. |
 | **`categories`** | `id` (PK), `name`, `icon`, `sort_order`, `created_at` | Kategori menu seperti Makanan Berat, Minuman, Camilan (dikelola Admin). |
 | **`menus`** | `id` (PK), `warung_id` (FK → `warungs.id`), `category_id` (FK → `categories.id`), `name`, `description`, `price`, `image_path`, `is_available`, `sold_count`, `created_at` | Daftar menu makanan/minuman yang dijual warung. |
 | **`orders`** | `id` (PK), `order_code` (UNIQUE), `user_id` (FK → `users.id`), `warung_id` (FK → `warungs.id`), `pickup_time`, `subtotal`, `service_fee`, `total`, `status` (`menunggu_pembayaran`, `diproses`, `siap`, `selesai`, `dibatalkan`, `kadaluarsa`), `notes`, `completed_at`, `created_at` | Header transaksi pesanan pembeli. |
 | **`order_items`** | `id` (PK), `order_id` (FK → `orders.id`), `menu_id` (FK → `menus.id`), `menu_name`, `quantity`, `unit_price`, `notes`, `subtotal` | Rincian item per pesanan (menyimpan snapshot nama & harga menu saat transaksi). |
 | **`payments`** | `id` (PK), `order_id` (FK → `orders.id`), `code` (UNIQUE), `method` (`qris`), `amount`, `status` (`pending`, `paid`, `expired`), `expires_at`, `paid_at`, `created_at` | Data pembayaran QRIS simulasi beserta waktu kedaluwarsa 15 menit. |
 | **`reviews`** | `id` (PK), `user_id` (FK → `users.id`), `warung_id` (FK → `warungs.id`), `order_id` (FK → `orders.id`, UNIQUE), `rating` (1–5), `comment`, `created_at` | Ulasan pembeli untuk pesanan yang sudah `selesai` (1 ulasan per pesanan). |
+| **`wallet_transactions`** | `id` (PK), `wallet` (`platform`, `warung`), `warung_id`, `order_id`, `withdrawal_id`, `entry_type` (`payment_received`, `merchant_credit`, `withdrawal_request`, `withdrawal_refund`), `direction` (`in`, `out`), `amount`, `balance_after`, `description`, `created_at` | Buku besar mutasi dana platform dan saldo warung (*append-only*). |
+| **`withdrawals`** | `id` (PK), `warung_id` (FK → `warungs.id`), `amount`, `status` (`pending`, `paid`, `rejected`), `bank_name`, `bank_account_number`, `bank_account_name`, `requested_at`, `processed_at`, `processed_by`, `reference_note`, `rejection_reason` | Pengajuan pencairan saldo mitra beserta snapshot rekening bank. |
+| **`settings`** | `setting_key` (PK), `setting_value`, `updated_by`, `updated_at` | Pengaturan sistem seperti `service_fee`. |
 
 ---
 
@@ -308,27 +327,31 @@ Seluruh file halaman berada di `frontend/pages/`:
 | `profile.php` | Ringkasan profil pembeli, menu edit profil, ganti password, dan tombol keluar. |
 | `profile-edit.php` | Form ubah nama dan nomor HP pembeli. |
 | `profile-password.php` | Form ganti password dengan verifikasi password lama. |
-| `notifications.php`, `voucher.php`, `voucher-saya.php` | *Placeholder — tidak diaktifkan pada versi sederhana.* |
 
 ### C. Mitra (`mitra/`)
 | File | Fungsi |
 |---|---|
 | `menunggu.php` | Halaman informasi bagi mitra yang statusnya masih `pending` (menunggu persetujuan admin) atau `rejected`. |
-| `dashboard.php` | Ringkasan statistik mitra (jumlah pesanan masuk, selesai, total menu, status warung). |
+| `dashboard.php` | Ringkasan statistik mitra (pesanan masuk, selesai, total menu, saldo tersedia, rating warung, & ulasan pembeli). |
 | `pesanan.php` | Daftar pesanan masuk yang perlu disiapkan (`diproses`) dan tombol ubah ke `siap`. |
 | `menu.php` | Daftar menu milik warung dengan tombol tambah, edit, hapus, dan status tersedia. |
 | `menu-form.php` | Form tambah atau edit menu (nama, kategori, harga, deskripsi, upload foto, ketersediaan). |
 | `warung.php` | Form pengaturan profil warung (nama, deskripsi, jam buka, estimasi menit) dan toggle buka/tutup. |
-| `dompet.php` | *Placeholder — tidak diaktifkan pada versi sederhana.* |
+| `keuangan.php` | Ringkasan keuangan mitra (saldo tersedia, dana tertahan, total dicairkan) dan riwayat mutasi saldo. |
+| `pencairan.php` | Pengaturan rekening bank, form pengajuan tarik saldo, dan riwayat pencairan dana warung. |
 
 ### D. Admin (`admin/`)
 | File | Fungsi |
 |---|---|
 | `ringkasan.php` | Dashboard ringkasan statistik keseluruhan (jumlah pembeli, warung aktif, mitra pending, total pesanan). |
 | `mitra.php` | Daftar pengajuan mitra (`pending`, `approved`, `rejected`) dengan tombol Setujui / Tolak. |
+| `keuangan.php` | Laporan keuangan platform, status keseimbangan pembukuan, dan rekapitulasi saldo seluruh mitra. |
+| `keuangan-mitra.php` | Rincian laporan keuangan dan mutasi saldo per mitra warung. |
+| `pencairan.php` | Verifikasi pengajuan pencairan dana mitra (tandai selesai / tolak pencairan). |
+| `audit.php` | Audit pembukuan saldo platform dan warung. |
 | `kantin.php` | Daftar gedung kantin dengan modal Bootstrap untuk tambah/edit dan tombol hapus. |
 | `kategori.php` | Daftar kategori menu dengan modal Bootstrap untuk tambah/edit dan tombol hapus. |
-| `kantin-form.php`, `kategori-form.php` | *Halaman form alternatif jika tidak menggunakan modal Bootstrap.* |
+| `pengaturan.php` | Pengaturan nilai biaya layanan (`service_fee`). |
 
 ---
 
@@ -370,7 +393,7 @@ Tampilan mengikuti desain **KantinGO** asli dengan **Bootstrap 5** dan token di 
 
 ---
 
-## 12. Cara Menjalankan di Lokal (Rencana)
+## 12. Cara Menjalankan di Lokal
 
 ### Kebutuhan Sistem
 - **XAMPP** (dengan **PHP ≥ 8.0** dan ekstensi `pdo_mysql`, `fileinfo` aktif)
@@ -382,12 +405,10 @@ Tampilan mengikuti desain **KantinGO** asli dengan **Bootstrap 5** dan token di 
    - XAMPP: `C:\xampp\htdocs\kantingo-pemweb`
 2. Nyalakan modul **Apache** dan **MySQL** di XAMPP Control Panel (modul "MySQL" di XAMPP menjalankan MariaDB).
 3. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`), buat database baru bernama `db_kantingo` dengan collation `utf8mb4_general_ci`.
-4. Import file `database.sql` dari root proyek ke dalam database `db_kantingo`.
+4. Import file `db_kantingo.sql` dari root proyek ke dalam database `db_kantingo`.
 5. Sesuaikan konfigurasi koneksi database di `backend/config/database.php` (bawaan XAMPP: host `localhost`, port `3306`, username `root`, password kosong, nama database `db_kantingo`) serta `BASE_URL` di `backend/config/app.php`.
 6. Buka aplikasi melalui browser di alamat:
    - `http://localhost/kantingo-pemweb/`
-
-> **Catatan:** Daftar akun demo (pembeli, mitra, dan admin) akan ditambahkan ke bagian ini setelah file `database.sql` dan data contoh (*seed*) selesai dibuat pada tahap implementasi.
 
 ---
 
@@ -417,36 +438,38 @@ Tampilan mengikuti desain **KantinGO** asli dengan **Bootstrap 5** dan token di 
 ## 14. Checklist Progres
 
 ### Fondasi & Database
-- [ ] Skema database & data contoh (`database.sql`)
-- [ ] Konfigurasi aplikasi & koneksi PDO (`backend/config/`)
-- [ ] Helper, session/guard peran, & validasi (`backend/includes/`)
-- [ ] Tema CSS & JS dasar (`kantingo.css`, `app.js`)
-- [ ] Komponen UI reusable (`frontend/components/`)
+- [x] Skema database & data contoh (`db_kantingo.sql`)
+- [x] Konfigurasi aplikasi & koneksi PDO (`backend/config/`)
+- [x] Helper, session/guard peran, & validasi (`backend/includes/`)
+- [x] Tema CSS & JS dasar (`kantingo.css`, `app.js`)
+- [x] Komponen UI reusable (`frontend/components/`)
 
 ### Autentikasi
-- [ ] Halaman Splash (`auth/splash.php`)
-- [ ] Halaman Login & proses login (`auth/login.php`, `login_proses.php`)
-- [ ] Halaman Register & proses register (`auth/register.php`, `register_proses.php`)
-- [ ] Proses Logout (`logout.php`)
+- [x] Halaman Splash (`auth/splash.php`)
+- [x] Halaman Login & proses login (`auth/login.php`, `login_proses.php`)
+- [x] Halaman Register & proses register (`auth/register.php`, `register_proses.php`)
+- [x] Proses Logout (`logout.php`)
 
 ### Pembeli (`customer`)
-- [ ] Beranda & Pencarian (`home.php`, `search.php`)
-- [ ] Daftar & Detail Warung + Detail Menu (`warung.php`, `detail-warung.php`, `menu-detail.php`)
-- [ ] Keranjang Belanja Session (`cart.php`, `keranjang_proses.php`)
-- [ ] Checkout & Simulasi Bayar QRIS 15 Menit (`checkout.php`, `bayar-qris.php`, `checkout_proses.php`, `bayar_simulasi.php`)
-- [ ] Status Pesanan, Struk, & Konfirmasi Ambil (`status.php`, `status-detail.php`, `struk.php`, `konfirmasi_ambil.php`)
-- [ ] Ulasan & Rating (`review.php`, `review_simpan.php`)
-- [ ] Profil & Ganti Password (`profile.php`, `profile-edit.php`, `profile-password.php`)
+- [x] Beranda & Pencarian (`home.php`, `search.php`)
+- [x] Daftar & Detail Warung + Detail Menu (`warung.php`, `detail-warung.php`, `menu-detail.php`)
+- [x] Keranjang Belanja Session auto-save (`cart.php`, `keranjang_proses.php`)
+- [x] Checkout & Simulasi Bayar QRIS 15 Menit (`checkout.php`, `bayar-qris.php`, `checkout_proses.php`, `bayar_simulasi.php`)
+- [x] Status Pesanan, Struk, & Konfirmasi Ambil (`status.php`, `status-detail.php`, `struk.php`, `konfirmasi_ambil.php`)
+- [x] Ulasan & Rating (`review.php`, `review_simpan.php`, `review_hapus.php`)
+- [x] Profil & Ganti Password (`profile.php`, `profile-edit.php`, `profile-password.php`)
 
 ### Mitra (`warung_owner`)
-- [ ] Halaman Tunggu Approval (`menunggu.php`)
-- [ ] Dashboard Mitra (`dashboard.php`)
-- [ ] Pesanan Masuk & Update Status (`pesanan.php`, `order_status_update.php`)
-- [ ] CRUD Menu & Upload Gambar (`menu.php`, `menu-form.php`, `menu_simpan.php`, `menu_hapus.php`)
-- [ ] Profil Warung & Toggle Buka/Tutup (`warung.php`, `warung_update.php`, `warung_toggle.php`)
+- [x] Halaman Tunggu Approval (`menunggu.php`)
+- [x] Dashboard Mitra + Rating & Ulasan (`dashboard.php`)
+- [x] Pesanan Masuk & Update Status (`pesanan.php`, `order_status_update.php`)
+- [x] CRUD Menu & Upload Gambar (`menu.php`, `menu-form.php`, `menu_simpan.php`, `menu_hapus.php`)
+- [x] Profil Warung & Toggle Buka/Tutup (`warung.php`, `warung_update.php`, `warung_toggle.php`)
+- [x] Keuangan & Pencairan Dana Mitra (`keuangan.php`, `pencairan.php`, `rekening_simpan.php`, `pencairan_ajukan.php`)
 
 ### Admin (`admin`)
-- [ ] Ringkasan Statistik (`ringkasan.php`)
-- [ ] Persetujuan Mitra (`mitra.php`, `mitra_setujui.php`, `mitra_tolak.php`)
-- [ ] CRUD Kantin dengan Modal Bootstrap (`kantin.php`, `kantin_simpan.php`, `kantin_hapus.php`)
-- [ ] CRUD Kategori dengan Modal Bootstrap (`kategori.php`, `kategori_simpan.php`, `kategori_hapus.php`)
+- [x] Ringkasan Statistik (`ringkasan.php`)
+- [x] Persetujuan Mitra (`mitra.php`, `mitra_setujui.php`, `mitra_tolak.php`)
+- [x] CRUD Kantin dengan Modal Bootstrap (`kantin.php`, `kantin_simpan.php`, `kantin_hapus.php`)
+- [x] CRUD Kategori dengan Modal Bootstrap (`kategori.php`, `kategori_simpan.php`, `kategori_hapus.php`)
+- [x] Keuangan Platform, Verifikasi Pencairan, Audit, & Pengaturan (`keuangan.php`, `keuangan-mitra.php`, `pencairan.php`, `audit.php`, `pengaturan.php`)
