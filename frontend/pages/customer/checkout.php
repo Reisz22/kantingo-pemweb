@@ -33,8 +33,8 @@ foreach ([15, 30, 45] as $tambahMenit) {
 
 $judul        = 'Checkout - KantinGO';
 $judulHalaman = 'Checkout Pesanan';
-$menuAktif    = 'cart';
 $kembaliKe    = BASE_URL . 'frontend/pages/customer/cart.php';
+$menuAktif    = 'cart';
 
 require_once __DIR__ . '/../../components/head.php';
 require_once __DIR__ . '/../../components/navbar_desktop.php';
