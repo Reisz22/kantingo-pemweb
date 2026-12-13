@@ -1,8 +1,12 @@
 # 🍱 KantinGO 
 
 **Aplikasi web pre-order dan pick-up makanan kantin — pilih menu, tentukan jam ambil, bayar lewat QRIS (simulasi), lalu ambil di warung tanpa antre.**
-
-> Proyek ini merupakan versi sederhana dari **KantinGO** yang dibangun ulang menggunakan **HTML5 semantik, Bootstrap 5, JavaScript vanilla, PHP pemweb, dan MariaDB bawaan XAMPP (PDO)** agar mudah dipahami dan dikembangkan oleh tim mahasiswa semester 3.
+Anggota Kelompok : 
+2510512083		Muhammad Fawwaz Gibran 
+2510512094		Muhammad Athar Rizwan Alfaiz
+2510512110		Muhammad Reis Rajaana Atallah
+2510512106		Jeremy Hasintongan
+2510512108		Yusuf Fajri Al Makasari
 
 ---
 
