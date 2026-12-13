@@ -4,6 +4,7 @@ require_once '../../../backend/includes/session.php';
 require_once '../../../backend/models/order.php';
 require_once '../../../backend/models/wallet.php';
 require_once '../../../backend/models/keuangan.php';
+require_once '../../../backend/models/review.php';
 
 // Guard: wajib mitra yang warungnya sudah disetujui
 wajib_role('warung_owner');
@@ -20,7 +21,10 @@ $statistik = $warungId > 0
 $keuanganMitra = $warungId > 0
   ? getRingkasanKeuanganMitra($warungId)
   : ['saldo' => 0];
+$daftarUlasan = $warungId > 0 ? getReviewsByWarung($warungId) : [];
 
+$ratingAvg = number_format((float) ($warung['rating_avg'] ?? 0), 1);
+$reviewCount = (int) ($warung['review_count'] ?? count($daftarUlasan));
 $sedangBuka = !empty($warung['is_open']);
 $namaWarung = $warung['name'] ?? 'Warung Anda';
 
@@ -114,6 +118,20 @@ include '../../components/layout_mitra_top.php';
         ?>
       </a>
     </div>
+
+    <div class="col-12 col-md-4">
+      <article class="card border-0 shadow-sm rounded-4 h-100 p-4 d-flex flex-row align-items-center gap-3">
+        <span class="rounded-4 bg-warning bg-opacity-10 text-warning p-3">
+          <i class="bi bi-star-fill fs-4" aria-hidden="true"></i>
+        </span>
+        <section>
+          <p class="text-muted small mb-0">Rating Warung</p>
+          <p class="fs-4 fw-bold mb-0">
+            <?= e($ratingAvg) ?> <span class="fs-6 fw-normal text-muted">(<?= $reviewCount ?> ulasan)</span>
+          </p>
+        </section>
+      </article>
+    </div>
   </div>
 
   <!-- Pintasan Cepat Halaman Mitra -->
@@ -156,6 +174,41 @@ include '../../components/layout_mitra_top.php';
         </a>
       </div>
     </div>
+  </section>
+
+  <!-- Ulasan Pembeli -->
+  <section class="mt-4" aria-labelledby="judul-ulasan-mitra">
+    <header class="d-flex justify-content-between align-items-center mb-3">
+      <h2 id="judul-ulasan-mitra" class="h6 fw-bold text-muted text-uppercase mb-0">Ulasan Pembeli</h2>
+      <span class="badge rounded-pill text-bg-light border text-dark">
+        <i class="bi bi-star-fill text-warning me-1" aria-hidden="true"></i><?= e($ratingAvg) ?> · <?= $reviewCount ?> ulasan
+      </span>
+    </header>
+
+    <?php if (empty($daftarUlasan)) : ?>
+      <article class="card border-0 shadow-sm rounded-4 p-4 text-center text-muted small">
+        Belum ada ulasan dari pembeli untuk warung ini.
+      </article>
+    <?php else : ?>
+      <div class="row g-3">
+        <?php foreach (array_slice($daftarUlasan, 0, 6) as $ulasan) : ?>
+          <div class="col-12 col-md-6">
+            <article class="card border-0 shadow-sm rounded-4 h-100 p-3">
+              <header class="d-flex justify-content-between align-items-center mb-1">
+                <strong class="small"><?= e($ulasan['user_name'] ?? 'Pembeli') ?></strong>
+                <span class="badge rounded-pill bg-warning bg-opacity-10 text-warning fw-semibold">
+                  <i class="bi bi-star-fill me-1" aria-hidden="true"></i><?= (int) ($ulasan['rating'] ?? 5) ?>
+                </span>
+              </header>
+              <p class="small text-muted mb-2"><?= e($ulasan['comment'] ?: 'Tidak ada komentar.') ?></p>
+              <time class="text-muted mt-auto" style="font-size: 0.75rem;">
+                <?= e(date('d M Y, H:i', strtotime($ulasan['created_at']))) ?>
+              </time>
+            </article>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
   </section>
 </section>
 

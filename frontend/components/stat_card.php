@@ -11,7 +11,7 @@ $warnaValid = in_array($statWarna ?? '', ['primary', 'success', 'warning', 'dang
       <i class="bi <?= e($statIkon ?? 'bi-bar-chart') ?> fs-4"></i>
     </div>
     <div class="min-w-0">
-      <p class="small text-muted mb-1 text-truncate"><?= e($statJudul ?? '') ?></p>
+      <p class="small text-muted mb-1 lh-sm"><?= e($statJudul ?? '') ?></p>
       <p class="h5 fw-bold mb-0"><?= e($statNilai ?? '0') ?></p>
     </div>
   </div>
