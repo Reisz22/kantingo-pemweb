@@ -74,7 +74,7 @@ function countAllOrders()
 function getOrdersByUser($userId, $status = null)
 {
     global $pdo;
-
+    //auto-kadaluarsa sebelum SELECT
     // Kadaluarsakan payment pending milik user yang sudah melewati batas waktu
     $stmtExpPay = $pdo->prepare(
         "UPDATE payments p

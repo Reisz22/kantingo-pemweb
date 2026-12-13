@@ -27,6 +27,7 @@ if (!$order || (int) $order['user_id'] !== (int) $user['id']) {
     redirect('frontend/pages/customer/status.php');
 }
 
+//hapus ulasan & hitung ulang rating
 try {
     $pdo->beginTransaction();
 

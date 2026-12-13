@@ -148,10 +148,11 @@ function ajukanPencairan($warungId, $jumlah)
         return ['ok' => false, 'pesan' => 'Lengkapi data rekening bank warung terlebih dahulu.'];
     }
 
+    //memakai MIN_PENCAIRAN & formatRupiah Athar
     if ($jumlah < MIN_PENCAIRAN) {
         return ['ok' => false, 'pesan' => 'Minimal pencairan adalah ' . formatRupiah(MIN_PENCAIRAN) . '.'];
     }
-
+    
     if ($jumlah > (int) $warung['wallet_balance']) {
         return ['ok' => false, 'pesan' => 'Saldo warung tidak mencukupi.'];
     }

@@ -30,6 +30,7 @@ function tujuanRedirectCart($kembali)
 /**
  * Menambahkan menu ke keranjang session dengan validasi ketersediaan & aturan 1 warung.
  */
+//memvalidasi & simpan ke session
 function prosesTambahCart($menuId, $qty, $catatan)
 {
     if ($qty < 1 || $qty > 20) {
@@ -92,6 +93,7 @@ $qty = (int) ($_POST['qty'] ?? 1);
 $catatan = trim((string) ($_POST['catatan'] ?? ''));
 $tujuan = tujuanRedirectCart($_POST['kembali'] ?? '');
 
+//menangani update_qty, hapus, kosongkan
 if ($aksi === 'tambah') {
     prosesTambahCart($menuId, $qty, $catatan);
 } elseif ($aksi === 'update_qty') {

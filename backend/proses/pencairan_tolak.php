@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/admin/pencairan.php');
 }
 
+//pencairan_tolak
 wajib_role('admin');
 
 $id = (int) ($_POST['id'] ?? 0);
