@@ -30,7 +30,7 @@ include '../../components/layout_admin_top.php';
       <!-- Badge status keseimbangan pembukuan -->
       <?php if ($seimbang): ?>
         <span class="badge bg-success rounded-pill px-3 py-2 fs-6">
-          <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Pembukuan seimbang
+          <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Pembukuan Keuangan 
         </span>
       <?php else: ?>
         <span class="badge bg-danger rounded-pill px-3 py-2 fs-6">
