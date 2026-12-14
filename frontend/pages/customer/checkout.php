@@ -39,7 +39,7 @@ foreach ($items as $item) {
 }
 
 $jumlahWarung = count($grupWarung);
-$biayaLayanan = ((int) getServiceFee()) * $jumlahWarung;
+$biayaLayanan = (int) getServiceFee();
 $total = $subtotal + $biayaLayanan;
 
 // Buat slot waktu pengambilan (+15, +30, +45 menit) dibulatkan ke kelipatan 5 menit ke atas
@@ -107,9 +107,7 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
             <span class="fw-semibold"><?= e(formatRupiah($subtotal)) ?></span>
           </div>
           <div class="d-flex justify-content-between mb-2 small">
-            <span class="text-muted">
-              Biaya Layanan<?= $jumlahWarung > 1 ? ' (' . $jumlahWarung . ' warung)' : '' ?>
-            </span>
+            <span class="text-muted">Biaya Layanan</span>
             <span class="fw-semibold"><?= e(formatRupiah($biayaLayanan)) ?></span>
           </div>
           <hr>

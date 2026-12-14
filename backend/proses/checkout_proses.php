@@ -94,12 +94,15 @@ $orderIds = [];
 try {
     $pdo->beginTransaction();
 
+    $urutan = 0;
     foreach ($orderPerWarung as $warungId => $dataOrder) {
         $subtotal = $dataOrder['subtotal'];
-        $total = $subtotal + $serviceFee;
+        // Biaya layanan hanya dibebankan 1 kali pada order pertama dalam satu checkout
+        $biayaOrder = ($urutan === 0) ? $serviceFee : 0;
+        $total = $subtotal + $biayaOrder;
         $orderCode = 'KG-' . date('ymd') . '-' . buatKodeAcak(4);
 
-        $orderId = insertOrder($user['id'], $warungId, $orderCode, $pickupTime, $subtotal, $serviceFee, $total, $notes);
+        $orderId = insertOrder($user['id'], $warungId, $orderCode, $pickupTime, $subtotal, $biayaOrder, $total, $notes);
 
         foreach ($dataOrder['items'] as $item) {
             insertOrderItem($orderId, $item['menu_id'], $item['menu_name'], $item['qty'], $item['unit_price'], $item['notes']);
@@ -109,6 +112,7 @@ try {
         insertPayment($orderId, $paymentCode, $total);
 
         $orderIds[] = $orderId;
+        $urutan++;
     }
 
     $pdo->commit();

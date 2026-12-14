@@ -37,8 +37,7 @@ foreach ($items as $item) {
 }
 
 $jumlahWarung = count($grupWarung);
-$biayaLayananSatuan = (int) getServiceFee();
-$biayaLayanan = $biayaLayananSatuan * $jumlahWarung;
+$biayaLayanan = (int) getServiceFee();
 $total = $subtotal + $biayaLayanan;
 
 $judul        = 'Keranjang - KantinGO';
@@ -168,9 +167,7 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
               <span class="fw-semibold"><?= e(formatRupiah($subtotal)) ?></span>
             </div>
             <div class="d-flex justify-content-between mb-2 small">
-              <span class="text-muted">
-                Biaya Layanan<?= $jumlahWarung > 1 ? ' (' . $jumlahWarung . ' warung)' : '' ?>
-              </span>
+              <span class="text-muted">Biaya Layanan</span>
               <span class="fw-semibold"><?= e(formatRupiah($biayaLayanan)) ?></span>
             </div>
             <hr>
