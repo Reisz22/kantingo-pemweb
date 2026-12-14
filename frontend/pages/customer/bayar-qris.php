@@ -116,7 +116,7 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
               </div>
             </div>
 
-            <!-- Kotak simulasi QRIS -->
+            <!-- Kotak simulasi QRIS (ur) -->
             <div class="border border-2 border-primary-subtle rounded-4 p-4 mb-3 bg-white">
               <p class="small fw-semibold text-muted mb-2">Scan QRIS Simulasi</p>
               <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-4 p-4 mb-3">
