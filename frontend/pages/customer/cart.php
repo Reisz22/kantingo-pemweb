@@ -72,7 +72,7 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
                 </button>
               </form>
             </div>
- <!-- Menampilkan setiap menu Bagian utama tampilan car -->
+ <!-- Menampilkan setiap menu Bagian utama tampilan cart -->
             <div class="d-flex flex-column gap-3">
               <?php foreach ($items as $item) : ?>
                 <?php
