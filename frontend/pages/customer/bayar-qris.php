@@ -18,7 +18,7 @@ if (!$order || (int) $order['user_id'] !== (int) currentUser()['id']) {
 if (!in_array($order['status'], ['menunggu_pembayaran', 'kadaluarsa'], true)) {
     redirect('frontend/pages/customer/status-detail.php?id=' . $orderId);
 }
-
+//  Mengambil informasi pembayaran dan menghitung sisa waktu (ur)
 $payment   = getPaymentByOrderId($orderId);
 $sisaDetik = 0;
 if ($order['status'] === 'menunggu_pembayaran' && $payment && !empty($payment['expires_at'])) {

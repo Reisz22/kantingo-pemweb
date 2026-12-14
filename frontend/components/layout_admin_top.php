@@ -14,7 +14,7 @@ $daftarMenuAdminUtama = [
 
 // Daftar menu sekunder di dropdown "Lainnya"
 $daftarMenuAdminLainnya = [
-  'audit'      => ['label' => 'Audit',      'url' => 'frontend/pages/admin/audit.php'],
+  // 'audit'      => ['label' => 'Audit',      'url' => 'frontend/pages/admin/audit.php'],
   'kantin'     => ['label' => 'Kantin',     'url' => 'frontend/pages/admin/kantin.php'],
   'kategori'   => ['label' => 'Kategori',   'url' => 'frontend/pages/admin/kategori.php'],
   'pengaturan' => ['label' => 'Pengaturan', 'url' => 'frontend/pages/admin/pengaturan.php'],

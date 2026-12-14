@@ -38,10 +38,10 @@ include '../../components/layout_admin_top.php';
         </span>
       <?php endif; ?>
 
-      <a href="<?= e(BASE_URL . 'frontend/pages/admin/audit.php') ?>"
+      <!-- <a href="<?= e(BASE_URL . 'frontend/pages/admin/audit.php') ?>"
          class="btn btn-outline-primary rounded-pill px-3 fw-semibold">
         <i class="bi bi-shield-check me-1" aria-hidden="true"></i>Lihat Audit
-      </a>
+      </a> -->
     </div>
   </header>
 

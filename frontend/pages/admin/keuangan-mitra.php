@@ -4,13 +4,8 @@ wajib_role('admin');
 
 require_once __DIR__ . '/../../../backend/models/warung.php';
 require_once __DIR__ . '/../../../backend/models/review.php';
-// Muat model keuangan/wallet sesuai nama file yang tersedia di backend/models
-foreach (['keuangan.php', 'wallet.php'] as $fileModel) {
-  $pathModel = __DIR__ . '/../../../backend/models/' . $fileModel;
-  if (file_exists($pathModel)) {
-    require_once $pathModel;
-  }
-}
+require_once __DIR__ . '/../../../backend/models/keuangan.php';
+require_once __DIR__ . '/../../../backend/models/wallet.php';
 
 $id     = (int) ($_GET['id'] ?? 0);
 $warung = $id > 0 ? getWarungById($id) : null;
