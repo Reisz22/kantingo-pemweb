@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/mitra/pencairan.php');
 }
 
+//pencairan_ajukan
 wajib_role('warung_owner');
 wajib_mitra_approved();
 

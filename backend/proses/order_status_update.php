@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/mitra/pesanan.php');
 }
 
+//memakai wajib_mitra_approved, getWarungByOwnerId, formatRupiah Athar
 wajib_role('warung_owner');
 wajib_mitra_approved();
 
@@ -34,6 +35,7 @@ if ($order['status'] !== 'diproses') {
     redirect('frontend/pages/mitra/pesanan.php');
 }
 
+//ubah status & kredit saldo mitra
 try {
     $pdo->beginTransaction();
 

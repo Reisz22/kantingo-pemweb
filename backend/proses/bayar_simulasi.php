@@ -18,6 +18,7 @@ if ($orderId <= 0) {
     redirect('frontend/pages/customer/status.php');
 }
 
+//proses bayar simulasi
 $user = currentUser();
 $order = getOrderDetail($orderId);
 
@@ -31,6 +32,7 @@ if ($order['status'] !== 'menunggu_pembayaran') {
     redirect('frontend/pages/customer/status.php');
 }
 
+//memproses pembayaran
 if (tandaiPembayaranLunas($orderId)) {
     flash('success', 'Pembayaran berhasil! Pesanan Anda sedang diproses.');
     redirect('frontend/pages/customer/status-detail.php?id=' . $orderId);

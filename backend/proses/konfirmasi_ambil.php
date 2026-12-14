@@ -18,6 +18,7 @@ if ($orderId <= 0) {
     redirect('frontend/pages/customer/status.php');
 }
 
+//konfirmasi_ambil
 $user = currentUser();
 $order = getOrderDetail($orderId);
 
@@ -31,6 +32,7 @@ if ($order['status'] !== 'siap') {
     redirect('frontend/pages/customer/status-detail.php?id=' . $orderId);
 }
 
+//menyelesaikan pesanan
 if (selesaikanOrder($orderId)) {
     flash('success', 'Pesanan selesai. Terima kasih sudah memesan!');
 } else {

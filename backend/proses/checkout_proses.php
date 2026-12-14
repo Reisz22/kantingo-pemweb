@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/customer/checkout.php');
 }
 
+
 wajib_role('customer');
 
 /**
@@ -44,6 +45,7 @@ if (!preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $pickupTime) || $pickupTime < d
     redirect('frontend/pages/customer/checkout.php');
 }
 
+//memakai guard, getMenuById, getWarungById, getServiceFee Athar
 $warungId = (int) $cart['warung_id'];
 $warung = getWarungById($warungId);
 if (!$warung || $warung['status'] !== 'approved' || (int) $warung['is_open'] !== 1) {
@@ -81,10 +83,12 @@ foreach ($cart['items'] as $item) {
     ];
 }
 
+//hitung ulang & simpan 3 tabel dalam 1 transaksi
 $serviceFee = (int) getServiceFee();
 $total = $subtotal + $serviceFee;
 $user = currentUser();
 
+//menerima & menyimpan dalam transaksi
 try {
     $pdo->beginTransaction();
 

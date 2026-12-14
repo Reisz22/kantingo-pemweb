@@ -51,6 +51,7 @@ if (hasUserReviewedOrder($orderId)) {
     redirect('frontend/pages/customer/status-detail.php?id=' . $orderId);
 }
 
+//simpan ulasan & hitung ulang rating
 try {
     $pdo->beginTransaction();
 
