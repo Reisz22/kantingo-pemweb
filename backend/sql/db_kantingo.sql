@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 12, 2026 at 02:37 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.0.30
+-- Generation Time: Dec 14, 2026 at 05:27 AM
+-- Server version: 10.11.19-MariaDB
+-- PHP Version: 8.5.13
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -92,13 +92,13 @@ CREATE TABLE `menus` (
 --
 
 INSERT INTO `menus` (`id`, `warung_id`, `category_id`, `name`, `description`, `price`, `image_path`, `is_available`, `sold_count`, `created_at`) VALUES
-(1, 1, 1, 'Nasi Ayam Geprek Sambal Bawang', 'Ayam goreng tepung renyah digeprek dengan sambal bawang pedas dan nasi hangat.', 15000, 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&auto=format&fit=crop&q=80', 1, 42, '2026-12-12 12:25:45'),
+(1, 1, 1, 'Nasi Ayam Geprek Sambal Bawang', 'Ayam goreng tepung renyah digeprek dengan sambal bawang pedas dan nasi hangat.', 15000, 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&auto=format&fit=crop&q=80', 1, 43, '2026-12-12 12:25:45'),
 (2, 1, 1, 'Nasi Goreng Spesial', 'Nasi goreng kampung dengan telur mata sapi, suwiran ayam, dan kerupuk.', 16000, 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&auto=format&fit=crop&q=80', 1, 29, '2026-12-12 12:25:45'),
-(3, 1, 2, 'Es Teh Manis Jumbo', 'Teh melati seduh segar dengan es batu dan gula asli.', 4000, 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&auto=format&fit=crop&q=80', 1, 65, '2026-12-12 12:25:45'),
+(3, 1, 2, 'Es Teh Manis Jumbo', 'Teh melati seduh segar dengan es batu dan gula asli.', 4000, 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&auto=format&fit=crop&q=80', 1, 66, '2026-12-12 12:25:45'),
 (4, 1, 4, 'Paket Geprek + Es Teh', 'Paket hemat nasi ayam geprek lengkap dengan es teh manis.', 18000, 'https://images.unsplash.com/photo-1562967914-608f82629710?w=600&auto=format&fit=crop&q=80', 1, 34, '2026-12-12 12:25:45'),
 (5, 2, 1, 'Mie Ayam Bakso Komplit', 'Mie kenyal dengan topping ayam kecap, sawi hijau, dan 3 butir bakso sapi.', 14000, 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&auto=format&fit=crop&q=80', 1, 31, '2026-12-12 12:25:45'),
 (6, 2, 2, 'Es Kopi Susu Gula Aren', 'Espresso house blend dengan susu segar dan gula aren.', 12000, 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&auto=format&fit=crop&q=80', 1, 50, '2026-12-12 12:25:45'),
-(7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, 'img_6b1d3dc3e7d3f6.03649814.jpg', 1, 19, '2026-12-12 12:25:45'),
+(7, 2, 3, 'Pisang Goreng Crispy', 'Pisang kepok goreng tepung renyah dengan taburan keju dan cokelat.', 8000, 'img_6b1f6fe1d221c1.68922426.jpg', 1, 19, '2026-12-12 12:25:45'),
 (8, 2, 3, 'Tahu Crispy Sambal Kecap', 'Tahu goreng dadu renyah disajikan dengan cocolan sambal kecap pedas.', 7000, 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80', 1, 22, '2026-12-12 12:25:45');
 
 -- --------------------------------------------------------
@@ -127,7 +127,10 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`id`, `order_code`, `user_id`, `warung_id`, `pickup_time`, `subtotal`, `service_fee`, `total`, `status`, `notes`, `completed_at`, `created_at`) VALUES
-(1, 'KG-261212-O4EY', 5, 1, '20:45', 16000, 2000, 18000, 'selesai', '', '2026-12-12 20:30:18', '2026-12-12 13:29:43');
+(1, 'KG-261212-O4EY', 5, 1, '20:45', 16000, 2000, 18000, 'selesai', '', '2026-12-12 20:30:18', '2026-12-12 13:29:43'),
+(2, 'KG-261214-LSTL', 5, 1, '10:40', 19000, 2000, 21000, 'selesai', '', '2026-12-14 11:18:21', '2026-12-14 03:23:36'),
+(5, 'KG-261214-ZLVX', 5, 2, '11:05', 12000, 2000, 14000, 'kadaluarsa', '', NULL, '2026-12-14 03:47:53'),
+(6, 'KG-261214-RJNV', 5, 2, '11:25', 12000, 2000, 14000, 'diproses', '', NULL, '2026-12-14 04:06:39');
 
 -- --------------------------------------------------------
 
@@ -151,7 +154,11 @@ CREATE TABLE `order_items` (
 --
 
 INSERT INTO `order_items` (`id`, `order_id`, `menu_id`, `menu_name`, `quantity`, `unit_price`, `notes`, `subtotal`) VALUES
-(1, 1, 2, 'Nasi Goreng Spesial', 1, 16000, '', 16000);
+(1, 1, 2, 'Nasi Goreng Spesial', 1, 16000, '', 16000),
+(2, 2, 3, 'Es Teh Manis Jumbo', 1, 4000, '', 4000),
+(3, 2, 1, 'Nasi Ayam Geprek Sambal Bawang', 1, 15000, '', 15000),
+(4, 5, 6, 'Es Kopi Susu Gula Aren', 1, 12000, '', 12000),
+(5, 6, 6, 'Es Kopi Susu Gula Aren', 1, 12000, '', 12000);
 
 -- --------------------------------------------------------
 
@@ -176,7 +183,10 @@ CREATE TABLE `payments` (
 --
 
 INSERT INTO `payments` (`id`, `order_id`, `code`, `method`, `amount`, `status`, `expires_at`, `paid_at`, `created_at`) VALUES
-(1, 1, 'PAY-6B1D4C47CA457', 'qris', 18000, 'paid', '2026-12-12 20:44:43', '2026-12-12 20:29:45', '2026-12-12 13:29:43');
+(1, 1, 'PAY-6B1D4C47CA457', 'qris', 18000, 'paid', '2026-12-12 20:44:43', '2026-12-12 20:29:45', '2026-12-12 13:29:43'),
+(2, 2, 'PAY-6B1F613855002', 'qris', 21000, 'paid', '2026-12-14 10:38:36', '2026-12-14 10:24:03', '2026-12-14 03:23:36'),
+(3, 5, 'PAY-6B1F66E920A56', 'qris', 14000, 'expired', '2026-12-14 11:02:53', NULL, '2026-12-14 03:47:53'),
+(4, 6, 'PAY-6B1F6B4F24F84', 'qris', 14000, 'paid', '2026-12-14 11:21:39', '2026-12-14 11:06:40', '2026-12-14 04:06:39');
 
 -- --------------------------------------------------------
 
@@ -199,7 +209,8 @@ CREATE TABLE `reviews` (
 --
 
 INSERT INTO `reviews` (`id`, `user_id`, `warung_id`, `order_id`, `rating`, `comment`, `created_at`) VALUES
-(1, 5, 1, 1, 5, 'nasgornya mantap, JOSJIS BOLO!!', '2026-12-12 13:30:34');
+(1, 5, 1, 1, 5, 'nasgornya mantap, JOSJIS BOLO!!', '2026-12-12 13:30:34'),
+(2, 5, 1, 2, 5, 'josjis', '2026-12-14 04:18:38');
 
 -- --------------------------------------------------------
 
@@ -276,7 +287,11 @@ CREATE TABLE `wallet_transactions` (
 INSERT INTO `wallet_transactions` (`id`, `wallet`, `warung_id`, `order_id`, `withdrawal_id`, `entry_type`, `direction`, `amount`, `balance_after`, `description`, `created_at`) VALUES
 (1, 'platform', 1, 1, NULL, 'payment_received', 'in', 18000, NULL, 'Pembayaran pesanan KG-261212-O4EY', '2026-12-12 20:29:45'),
 (2, 'platform', 1, 1, NULL, 'merchant_credit', 'out', 16000, NULL, 'Dana pesanan KG-261212-O4EY diteruskan ke mitra', '2026-12-12 20:30:06'),
-(3, 'warung', 1, 1, NULL, 'merchant_credit', 'in', 16000, 16000, 'Penjualan pesanan KG-261212-O4EY', '2026-12-12 20:30:06');
+(3, 'warung', 1, 1, NULL, 'merchant_credit', 'in', 16000, 16000, 'Penjualan pesanan KG-261212-O4EY', '2026-12-12 20:30:06'),
+(4, 'platform', 1, 2, NULL, 'payment_received', 'in', 21000, NULL, 'Pembayaran pesanan KG-261214-LSTL', '2026-12-14 10:24:03'),
+(5, 'platform', 2, 6, NULL, 'payment_received', 'in', 14000, NULL, 'Pembayaran pesanan KG-261214-RJNV', '2026-12-14 11:06:40'),
+(6, 'platform', 1, 2, NULL, 'merchant_credit', 'out', 19000, NULL, 'Dana pesanan KG-261214-LSTL diteruskan ke mitra', '2026-12-14 11:18:07'),
+(7, 'warung', 1, 2, NULL, 'merchant_credit', 'in', 19000, 35000, 'Penjualan pesanan KG-261214-LSTL', '2026-12-14 11:18:07');
 
 -- --------------------------------------------------------
 
@@ -310,7 +325,7 @@ CREATE TABLE `warungs` (
 --
 
 INSERT INTO `warungs` (`id`, `owner_id`, `canteen_id`, `name`, `description`, `opening_hours`, `logo_path`, `estimated_minutes`, `rating_avg`, `review_count`, `status`, `rejection_reason`, `is_open`, `wallet_balance`, `bank_name`, `bank_account_number`, `bank_account_name`, `created_at`) VALUES
-(1, 2, 1, 'Warung Bu Sari', 'Spesialis ayam geprek, nasi goreng, dan lauk rumahan hangat.', '07:00 - 16:00', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&auto=format&fit=crop&q=80', 12, 5.00, 1, 'approved', NULL, 1, 16000, NULL, NULL, NULL, '2026-12-12 12:25:45'),
+(1, 2, 1, 'Warung Bu Sari', 'Spesialis ayam geprek, nasi goreng, dan lauk rumahan hangat.', '07:00 - 16:00', 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&auto=format&fit=crop&q=80', 12, 5.00, 2, 'approved', NULL, 1, 35000, NULL, NULL, NULL, '2026-12-12 12:25:45'),
 (2, 3, 2, 'Kedai Mie & Kopi Mas Budi', 'Aneka mie ayam, kopi susu kekinian, dan camilan gorengan hangat.', '08:00 - 17:00', 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&auto=format&fit=crop&q=80', 15, 4.65, 10, 'approved', NULL, 1, 0, NULL, NULL, NULL, '2026-12-12 12:25:45'),
 (3, 4, 1, 'Warung Seblak Teh Rina', 'Seblak kuah pedas dan jajanan khas Bandung.', '09:00 - 16:00', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&auto=format&fit=crop&q=80', 15, 0.00, 0, 'pending', NULL, 0, 0, NULL, NULL, NULL, '2026-12-12 12:25:45');
 
@@ -458,25 +473,25 @@ ALTER TABLE `menus`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `reviews`
 --
 ALTER TABLE `reviews`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -488,7 +503,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `wallet_transactions`
 --
 ALTER TABLE `wallet_transactions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `warungs`
