@@ -51,16 +51,9 @@ function prosesTambahCart($menuId, $qty, $catatan)
     }
 
     $warungIdBaru = (int) $menu['warung_id'];
-    $direset = false;
 
-    // Aturan 1 keranjang = 1 warung: reset jika beda warung
-    if (!empty($_SESSION['cart']['items']) && (int) ($_SESSION['cart']['warung_id'] ?? 0) !== $warungIdBaru) {
-        $_SESSION['cart'] = ['warung_id' => $warungIdBaru, 'items' => []];
-        $direset = true;
-    }
-
-    if (!isset($_SESSION['cart'])) {
-        $_SESSION['cart'] = ['warung_id' => $warungIdBaru, 'items' => []];
+    if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
+        $_SESSION['cart'] = ['items' => []];
     }
 
     $qtyLama = (int) ($_SESSION['cart']['items'][$menuId]['qty'] ?? 0);
@@ -70,21 +63,18 @@ function prosesTambahCart($menuId, $qty, $catatan)
         return;
     }
 
-    // Nama dan harga selalu diambil dari database, bukan dari form
-    $_SESSION['cart']['warung_id'] = $warungIdBaru;
+    // Nama, harga, dan info warung selalu diambil dari database, bukan dari form
     $_SESSION['cart']['items'][$menuId] = [
         'menu_id' => $menuId,
+        'warung_id' => $warungIdBaru,
+        'warung_name' => $warung['name'],
         'nama' => $menu['name'],
         'harga' => (int) $menu['price'],
         'qty' => $qtyBaru,
         'catatan' => $catatan,
     ];
 
-    if ($direset) {
-        flash('info', 'Keranjang direset karena beda warung.');
-    } else {
-        flash('success', 'Menu berhasil ditambahkan ke keranjang.');
-    }
+    flash('success', 'Menu berhasil ditambahkan ke keranjang.');
 }
 
 $aksi = trim((string) ($_POST['aksi'] ?? ''));

@@ -5,28 +5,69 @@ wajib_role('customer');
 require_once __DIR__ . '/../../../backend/models/order.php';
 require_once __DIR__ . '/../../../backend/models/payment.php';
 
-$orderId = (int) ($_GET['order_id'] ?? 0);
-$order   = $orderId > 0 ? getOrderDetail($orderId) : null;
+$rawIds = trim((string) ($_GET['order_ids'] ?? ($_GET['order_id'] ?? '')));
+$orderIds = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawIds)), function ($id) {
+    return $id > 0;
+})));
 
-// Cek kepemilikan pesanan
-if (!$order || (int) $order['user_id'] !== (int) currentUser()['id']) {
+$orders = [];
+$userId = (int) currentUser()['id'];
+
+foreach ($orderIds as $id) {
+    $ord = getOrderDetail($id);
+    if (!$ord || (int) $ord['user_id'] !== $userId) {
+        flash('error', 'Pesanan tidak ditemukan.');
+        redirect('frontend/pages/customer/status.php');
+    }
+    $orders[] = $ord;
+}
+
+if (empty($orders)) {
     flash('error', 'Pesanan tidak ditemukan.');
     redirect('frontend/pages/customer/status.php');
 }
 
-// Jika sudah dibayar atau bukan status menunggu/kadaluarsa, arahkan ke detail status
-if (!in_array($order['status'], ['menunggu_pembayaran', 'kadaluarsa'], true)) {
-    redirect('frontend/pages/customer/status-detail.php?id=' . $orderId);
-}
-//  Mengambil informasi pembayaran dan menghitung sisa waktu (ur)
-$payment   = getPaymentByOrderId($orderId);
-$sisaDetik = 0;
-if ($order['status'] === 'menunggu_pembayaran' && $payment && !empty($payment['expires_at'])) {
-    $sisaDetik = max(0, strtotime($payment['expires_at']) - time());
+// Jika hanya 1 order dan sudah bukan menunggu_pembayaran/kadaluarsa, arahkan ke detail
+if (count($orders) === 1 && !in_array($orders[0]['status'], ['menunggu_pembayaran', 'kadaluarsa'], true)) {
+    redirect('frontend/pages/customer/status-detail.php?id=' . (int) $orders[0]['id']);
 }
 
-$nominalBayar = $payment ? (int) $payment['amount'] : (int) $order['total'];
-$kodePayment  = $payment['code'] ?? ('QR-' . $order['order_code']);
+$ordersMenunggu = array_values(array_filter($orders, function ($ord) {
+    return $ord['status'] === 'menunggu_pembayaran';
+}));
+
+// Jika seluruh pesanan sudah dibayar/diproses, arahkan ke status
+if (empty($ordersMenunggu) && count($orders) > 1) {
+    redirect('frontend/pages/customer/status.php?tab=aktif');
+}
+
+$semuaKadaluarsa = empty($ordersMenunggu);
+$nominalBayar = 0;
+$daftarKodeOrder = [];
+$daftarWarung = [];
+$daftarIdMenunggu = [];
+$sisaDetik = 0;
+$kodePayment = '';
+
+foreach (($semuaKadaluarsa ? $orders : $ordersMenunggu) as $ord) {
+    $oid = (int) $ord['id'];
+    $payment = getPaymentByOrderId($oid);
+    $nominalBayar += $payment ? (int) $payment['amount'] : (int) $ord['total'];
+    $daftarKodeOrder[] = $ord['order_code'];
+    $daftarWarung[] = $ord['warung_name'];
+    $daftarIdMenunggu[] = $oid;
+
+    if ($kodePayment === '') {
+        $kodePayment = $payment['code'] ?? ('QR-' . $ord['order_code']);
+    }
+
+    if (!$semuaKadaluarsa && $payment && !empty($payment['expires_at'])) {
+        $detik = max(0, strtotime($payment['expires_at']) - time());
+        $sisaDetik = $sisaDetik === 0 ? $detik : min($sisaDetik, $detik);
+    }
+}
+
+$pickupTime = $orders[0]['pickup_time'] ?? '-';
 
 $judul        = 'Bayar QRIS - KantinGO';
 $judulHalaman = 'Pembayaran QRIS';
@@ -46,15 +87,15 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
         <div class="card card-kg p-4 text-center">
           <div class="mb-3">
             <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">
-              <?= e($order['order_code']) ?>
+              <?= e(implode(' · ', $daftarKodeOrder)) ?>
             </span>
-            <h2 class="h6 fw-bold mb-1"><?= e($order['warung_name']) ?></h2>
+            <h2 class="h6 fw-bold mb-1"><?= e(implode(', ', $daftarWarung)) ?></h2>
             <p class="text-muted small mb-0">
-              Jam Ambil: <strong><?= e($order['pickup_time']) ?></strong>
+              Jam Ambil: <strong><?= e($pickupTime) ?></strong>
             </p>
           </div>
 
-          <?php if ($order['status'] === 'kadaluarsa') : ?>
+          <?php if ($semuaKadaluarsa) : ?>
             <!-- Tampilan jika pesanan sudah kedaluwarsa -->
             <div class="bg-danger-subtle text-danger rounded-4 p-4 my-3">
               <i class="bi bi-clock-history fs-1 d-block mb-2"></i>
@@ -97,7 +138,7 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
 
             <!-- Form simulasi pembayaran -->
             <form action="<?= e(BASE_URL . 'backend/proses/bayar_simulasi.php') ?>" method="POST" class="d-grid gap-2">
-              <input type="hidden" name="order_id" value="<?= e((string) $orderId) ?>">
+              <input type="hidden" name="order_ids" value="<?= e(implode(',', $daftarIdMenunggu)) ?>">
               <button type="submit"
                       class="btn btn-kg rounded-pill py-2"
                       data-tombol-bayar

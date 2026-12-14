@@ -3,24 +3,42 @@ require_once __DIR__ . '/../../../backend/includes/session.php';
 wajib_role('customer');
 
 require_once __DIR__ . '/../../../backend/models/warung.php';
+require_once __DIR__ . '/../../../backend/models/menu.php';
 require_once __DIR__ . '/../../../backend/models/setting.php';
 
-$cart = $_SESSION['cart'] ?? ['warung_id' => 0, 'items' => []];
+$cart = $_SESSION['cart'] ?? ['items' => []];
 $items = $cart['items'] ?? [];
-$warungId = (int) ($cart['warung_id'] ?? 0);
-$namaWarung = '';
 
-if (!empty($items) && $warungId > 0) {
-    $warung = getWarungById($warungId);
-    $namaWarung = $warung['name'] ?? 'Warung';
-}
-
-// Hitung subtotal hanya untuk tampilan; server menghitung ulang saat checkout
+// Kelompokkan item keranjang berdasarkan warung_id
+$grupWarung = [];
 $subtotal = 0;
+
 foreach ($items as $item) {
+    $wId = (int) ($item['warung_id'] ?? ($cart['warung_id'] ?? 0));
+    if ($wId <= 0 && !empty($item['menu_id'])) {
+        $menuDb = getMenuById((int) $item['menu_id']);
+        $wId = (int) ($menuDb['warung_id'] ?? 0);
+    }
+
+    if (!isset($grupWarung[$wId])) {
+        $namaW = trim((string) ($item['warung_name'] ?? ''));
+        if ($namaW === '' && $wId > 0) {
+            $warungDb = getWarungById($wId);
+            $namaW = $warungDb['name'] ?? 'Warung';
+        }
+        $grupWarung[$wId] = [
+            'warung_name' => $namaW !== '' ? $namaW : 'Warung',
+            'items' => [],
+        ];
+    }
+
+    $grupWarung[$wId]['items'][] = $item;
     $subtotal += ((int) ($item['harga'] ?? 0)) * ((int) ($item['qty'] ?? 0));
 }
-$biayaLayanan = getServiceFee();
+
+$jumlahWarung = count($grupWarung);
+$biayaLayananSatuan = (int) getServiceFee();
+$biayaLayanan = $biayaLayananSatuan * $jumlahWarung;
 $total = $subtotal + $biayaLayanan;
 
 $judul        = 'Keranjang - KantinGO';
@@ -55,9 +73,9 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
           <div class="card card-kg p-3 p-md-4">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
               <div>
-                <span class="text-muted small d-block">Pesanan dari</span>
+                <span class="text-muted small d-block">Total Warung</span>
                 <h2 class="h6 fw-bold mb-0">
-                  <i class="bi bi-shop text-primary me-1"></i><?= e($namaWarung) ?>
+                  <i class="bi bi-shop text-primary me-1"></i><?= e((string) $jumlahWarung) ?> Warung Dipilih
                 </h2>
               </div>
 
@@ -72,60 +90,70 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
                 </button>
               </form>
             </div>
- <!-- Menampilkan setiap menu Bagian utama tampilan cart -->
-            <div class="d-flex flex-column gap-3">
-              <?php foreach ($items as $item) : ?>
-                <?php
-                $menuId = (int) ($item['menu_id'] ?? 0);
-                $harga = (int) ($item['harga'] ?? 0);
-                $qty = (int) ($item['qty'] ?? 1);
-                $catatan = trim((string) ($item['catatan'] ?? ''));
-                ?>
-                <article class="border rounded-4 p-3">
-                  <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <div>
-                      <h3 class="h6 fw-bold mb-1"><?= e($item['nama'] ?? '') ?></h3>
-                      <p class="text-primary fw-semibold small mb-0"><?= e(formatRupiah($harga)) ?></p>
-                      <?php if ($catatan !== '') : ?>
-                        <p class="text-muted small mb-0 mt-1">
-                          <i class="bi bi-pencil-square me-1"></i><?= e($catatan) ?>
-                        </p>
-                      <?php endif; ?>
-                    </div>
-                    <span class="fw-bold text-nowrap"><?= e(formatRupiah($harga * $qty)) ?></span>
-                  </div>
 
-                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
-                    <!-- Form ubah jumlah item (otomatis tersimpan saat diubah) -->
-                    <form action="<?= e(BASE_URL . 'backend/proses/keranjang_proses.php') ?>"
-                          method="POST"
-                          data-auto-submit="true"
-                          class="d-flex align-items-center gap-2">
-                      <input type="hidden" name="aksi" value="update_qty">
-                      <input type="hidden" name="menu_id" value="<?= e((string) $menuId) ?>">
-                      <input type="hidden" name="kembali" value="frontend/pages/customer/cart.php">
+            <!-- Menampilkan setiap menu per warung -->
+            <div class="d-flex flex-column gap-4">
+              <?php foreach ($grupWarung as $wId => $grup) : ?>
+                <div>
+                  <h3 class="h6 fw-bold text-primary mb-2">
+                    <i class="bi bi-shop me-1"></i><?= e($grup['warung_name']) ?>
+                  </h3>
+                  <div class="d-flex flex-column gap-3">
+                    <?php foreach ($grup['items'] as $item) : ?>
                       <?php
-                      $stepperName  = 'qty';
-                      $stepperValue = $qty;
-                      $stepperMin   = 1;
-                      $stepperMax   = 20;
-                      require __DIR__ . '/../../components/qty_stepper.php';
+                      $menuId = (int) ($item['menu_id'] ?? 0);
+                      $harga = (int) ($item['harga'] ?? 0);
+                      $qty = (int) ($item['qty'] ?? 1);
+                      $catatan = trim((string) ($item['catatan'] ?? ''));
                       ?>
-                    </form>
+                      <article class="border rounded-4 p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                          <div>
+                            <h4 class="h6 fw-bold mb-1"><?= e($item['nama'] ?? '') ?></h4>
+                            <p class="text-primary fw-semibold small mb-0"><?= e(formatRupiah($harga)) ?></p>
+                            <?php if ($catatan !== '') : ?>
+                              <p class="text-muted small mb-0 mt-1">
+                                <i class="bi bi-pencil-square me-1"></i><?= e($catatan) ?>
+                              </p>
+                            <?php endif; ?>
+                          </div>
+                          <span class="fw-bold text-nowrap"><?= e(formatRupiah($harga * $qty)) ?></span>
+                        </div>
 
-                    <!-- Form hapus satu item -->
-                    <form action="<?= e(BASE_URL . 'backend/proses/keranjang_proses.php') ?>"
-                          method="POST"
-                          data-konfirmasi="Hapus item ini dari keranjang?">
-                      <input type="hidden" name="aksi" value="hapus">
-                      <input type="hidden" name="menu_id" value="<?= e((string) $menuId) ?>">
-                      <input type="hidden" name="kembali" value="frontend/pages/customer/cart.php">
-                      <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                        <i class="bi bi-trash me-1"></i>Hapus
-                      </button>
-                    </form>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                          <!-- Form ubah jumlah item (otomatis tersimpan saat diubah) -->
+                          <form action="<?= e(BASE_URL . 'backend/proses/keranjang_proses.php') ?>"
+                                method="POST"
+                                data-auto-submit="true"
+                                class="d-flex align-items-center gap-2">
+                            <input type="hidden" name="aksi" value="update_qty">
+                            <input type="hidden" name="menu_id" value="<?= e((string) $menuId) ?>">
+                            <input type="hidden" name="kembali" value="frontend/pages/customer/cart.php">
+                            <?php
+                            $stepperName  = 'qty';
+                            $stepperValue = $qty;
+                            $stepperMin   = 1;
+                            $stepperMax   = 20;
+                            require __DIR__ . '/../../components/qty_stepper.php';
+                            ?>
+                          </form>
+
+                          <!-- Form hapus satu item -->
+                          <form action="<?= e(BASE_URL . 'backend/proses/keranjang_proses.php') ?>"
+                                method="POST"
+                                data-konfirmasi="Hapus item ini dari keranjang?">
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="menu_id" value="<?= e((string) $menuId) ?>">
+                            <input type="hidden" name="kembali" value="frontend/pages/customer/cart.php">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                              <i class="bi bi-trash me-1"></i>Hapus
+                            </button>
+                          </form>
+                        </div>
+                      </article>
+                    <?php endforeach; ?>
                   </div>
-                </article>
+                </div>
               <?php endforeach; ?>
             </div>
           </div>
@@ -140,7 +168,9 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
               <span class="fw-semibold"><?= e(formatRupiah($subtotal)) ?></span>
             </div>
             <div class="d-flex justify-content-between mb-2 small">
-              <span class="text-muted">Biaya Layanan</span>
+              <span class="text-muted">
+                Biaya Layanan<?= $jumlahWarung > 1 ? ' (' . $jumlahWarung . ' warung)' : '' ?>
+              </span>
               <span class="fw-semibold"><?= e(formatRupiah($biayaLayanan)) ?></span>
             </div>
             <hr>

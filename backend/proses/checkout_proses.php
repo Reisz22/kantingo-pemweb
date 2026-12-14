@@ -1,6 +1,7 @@
 <?php
-/**Reis
- * Proses checkout pesanan pembeli: hitung ulang di server & simpan dalam transaksi DB.
+/**
+ * Proses checkout pesanan pembeli (mendukung multi-warung: 1 warung = 1 order).
+ * Menghitung ulang di server & menyimpan seluruh order dalam satu transaksi DB.
  */
 
 require_once dirname(__DIR__) . '/includes/session.php';
@@ -12,7 +13,6 @@ require_once dirname(__DIR__) . '/models/setting.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('frontend/pages/customer/checkout.php');
 }
-
 
 wajib_role('customer');
 
@@ -31,7 +31,7 @@ function buatKodeAcak($panjang = 4)
 }
 
 $cart = $_SESSION['cart'] ?? null;
-if (!$cart || empty($cart['items']) || empty($cart['warung_id'])) {
+if (!$cart || empty($cart['items'])) {
     flash('error', 'Keranjang belanja Anda masih kosong.');
     redirect('frontend/pages/customer/cart.php');
 }
@@ -45,24 +45,16 @@ if (!preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $pickupTime) || $pickupTime < d
     redirect('frontend/pages/customer/checkout.php');
 }
 
-//memakai guard, getMenuById, getWarungById, getServiceFee Athar
-$warungId = (int) $cart['warung_id'];
-$warung = getWarungById($warungId);
-if (!$warung || $warung['status'] !== 'approved' || (int) $warung['is_open'] !== 1) {
-    flash('error', 'Warung sedang tutup atau tidak tersedia.');
-    redirect('frontend/pages/customer/cart.php');
-}
-
-// Hitung ulang subtotal di server berdasarkan harga asli dari database
-$itemsValid = [];
-$subtotal = 0;
+// Kelompokkan item keranjang berdasarkan warung_id & validasi ulang harga dari DB
+$orderPerWarung = [];
+$serviceFee = (int) getServiceFee();
 
 foreach ($cart['items'] as $item) {
     $menuId = (int) ($item['menu_id'] ?? 0);
     $qty = (int) ($item['qty'] ?? 0);
     $menu = getMenuById($menuId);
 
-    if (!$menu || (int) $menu['is_available'] !== 1 || (int) $menu['warung_id'] !== $warungId) {
+    if (!$menu || (int) $menu['is_available'] !== 1) {
         flash('error', 'Ada menu yang tidak tersedia. Silakan periksa kembali keranjang Anda.');
         redirect('frontend/pages/customer/cart.php');
     }
@@ -72,9 +64,22 @@ foreach ($cart['items'] as $item) {
         redirect('frontend/pages/customer/cart.php');
     }
 
+    $warungId = (int) $menu['warung_id'];
+    if (!isset($orderPerWarung[$warungId])) {
+        $warung = getWarungById($warungId);
+        if (!$warung || $warung['status'] !== 'approved' || (int) $warung['is_open'] !== 1) {
+            flash('error', 'Ada warung yang sedang tutup atau tidak tersedia.');
+            redirect('frontend/pages/customer/cart.php');
+        }
+        $orderPerWarung[$warungId] = [
+            'subtotal' => 0,
+            'items' => [],
+        ];
+    }
+
     $hargaAsli = (int) $menu['price'];
-    $subtotal += $hargaAsli * $qty;
-    $itemsValid[] = [
+    $orderPerWarung[$warungId]['subtotal'] += $hargaAsli * $qty;
+    $orderPerWarung[$warungId]['items'][] = [
         'menu_id' => $menuId,
         'menu_name' => $menu['name'],
         'qty' => $qty,
@@ -83,24 +88,28 @@ foreach ($cart['items'] as $item) {
     ];
 }
 
-//hitung ulang & simpan 3 tabel dalam 1 transaksi
-$serviceFee = (int) getServiceFee();
-$total = $subtotal + $serviceFee;
 $user = currentUser();
+$orderIds = [];
 
-//menerima & menyimpan dalam transaksi
 try {
     $pdo->beginTransaction();
 
-    $orderCode = 'KG-' . date('ymd') . '-' . buatKodeAcak(4);
-    $orderId = insertOrder($user['id'], $warungId, $orderCode, $pickupTime, $subtotal, $serviceFee, $total, $notes);
+    foreach ($orderPerWarung as $warungId => $dataOrder) {
+        $subtotal = $dataOrder['subtotal'];
+        $total = $subtotal + $serviceFee;
+        $orderCode = 'KG-' . date('ymd') . '-' . buatKodeAcak(4);
 
-    foreach ($itemsValid as $item) {
-        insertOrderItem($orderId, $item['menu_id'], $item['menu_name'], $item['qty'], $item['unit_price'], $item['notes']);
+        $orderId = insertOrder($user['id'], $warungId, $orderCode, $pickupTime, $subtotal, $serviceFee, $total, $notes);
+
+        foreach ($dataOrder['items'] as $item) {
+            insertOrderItem($orderId, $item['menu_id'], $item['menu_name'], $item['qty'], $item['unit_price'], $item['notes']);
+        }
+
+        $paymentCode = 'PAY-' . strtoupper(uniqid());
+        insertPayment($orderId, $paymentCode, $total);
+
+        $orderIds[] = $orderId;
     }
-
-    $paymentCode = 'PAY-' . strtoupper(uniqid());
-    insertPayment($orderId, $paymentCode, $total);
 
     $pdo->commit();
 } catch (Exception $e) {
@@ -112,5 +121,12 @@ try {
 }
 
 unset($_SESSION['cart']);
-flash('success', 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran QRIS.');
-redirect('frontend/pages/customer/bayar-qris.php?order_id=' . $orderId);
+flash('success', count($orderIds) > 1
+    ? count($orderIds) . ' pesanan berhasil dibuat. Silakan selesaikan pembayaran QRIS.'
+    : 'Pesanan berhasil dibuat. Silakan selesaikan pembayaran QRIS.');
+
+if (count($orderIds) === 1) {
+    redirect('frontend/pages/customer/bayar-qris.php?order_id=' . $orderIds[0]);
+}
+
+redirect('frontend/pages/customer/bayar-qris.php?order_ids=' . implode(',', $orderIds));

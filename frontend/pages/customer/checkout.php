@@ -3,23 +3,43 @@ require_once __DIR__ . '/../../../backend/includes/session.php';
 wajib_role('customer');
 
 $cart = $_SESSION['cart'] ?? null;
-if (!$cart || empty($cart['items']) || empty($cart['warung_id'])) {
+if (!$cart || empty($cart['items'])) {
     redirect('frontend/pages/customer/cart.php');
 }
 
 require_once __DIR__ . '/../../../backend/models/warung.php';
+require_once __DIR__ . '/../../../backend/models/menu.php';
 require_once __DIR__ . '/../../../backend/models/setting.php';
-$warungId = (int) $cart['warung_id'];
-$warung = getWarungById($warungId);
-$namaWarung = $warung['name'] ?? 'Warung';
-$items = $cart['items'];
 
-// Hitung subtotal untuk tampilan; server tetap menghitung ulang saat proses checkout
+$items = $cart['items'];
+$grupWarung = [];
 $subtotal = 0;
+
 foreach ($items as $item) {
+    $wId = (int) ($item['warung_id'] ?? ($cart['warung_id'] ?? 0));
+    if ($wId <= 0 && !empty($item['menu_id'])) {
+        $menuDb = getMenuById((int) $item['menu_id']);
+        $wId = (int) ($menuDb['warung_id'] ?? 0);
+    }
+
+    if (!isset($grupWarung[$wId])) {
+        $namaW = trim((string) ($item['warung_name'] ?? ''));
+        if ($namaW === '' && $wId > 0) {
+            $warungDb = getWarungById($wId);
+            $namaW = $warungDb['name'] ?? 'Warung';
+        }
+        $grupWarung[$wId] = [
+            'warung_name' => $namaW !== '' ? $namaW : 'Warung',
+            'items' => [],
+        ];
+    }
+
+    $grupWarung[$wId]['items'][] = $item;
     $subtotal += ((int) ($item['harga'] ?? 0)) * ((int) ($item['qty'] ?? 0));
 }
-$biayaLayanan = getServiceFee();
+
+$jumlahWarung = count($grupWarung);
+$biayaLayanan = ((int) getServiceFee()) * $jumlahWarung;
 $total = $subtotal + $biayaLayanan;
 
 // Buat slot waktu pengambilan (+15, +30, +45 menit) dibulatkan ke kelipatan 5 menit ke atas
@@ -49,38 +69,47 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
       <div class="col-12 col-lg-7">
         <div class="card card-kg p-3 p-md-4">
           <div class="border-bottom pb-2 mb-3">
-            <span class="text-muted small d-block">Warung</span>
+            <span class="text-muted small d-block">Ringkasan Pesanan</span>
             <h2 class="h6 fw-bold mb-0">
-              <i class="bi bi-shop text-primary me-1"></i><?= e($namaWarung) ?>
+              <i class="bi bi-shop text-primary me-1"></i><?= e((string) $jumlahWarung) ?> Warung
             </h2>
           </div>
 
-          <ul class="list-group list-group-flush mb-3">
-            <?php foreach ($items as $item) : ?>
-              <?php
-              $qty = (int) ($item['qty'] ?? 1);
-              $harga = (int) ($item['harga'] ?? 0);
-              $catatan = trim((string) ($item['catatan'] ?? ''));
-              ?>
-              <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
-                <div>
-                  <div class="fw-semibold"><?= e($item['nama'] ?? '') ?></div>
-                  <div class="text-muted small"><?= e((string) $qty) ?> x <?= e(formatRupiah($harga)) ?></div>
-                  <?php if ($catatan !== '') : ?>
-                    <div class="text-muted small">Catatan: <?= e($catatan) ?></div>
-                  <?php endif; ?>
-                </div>
-                <span class="fw-semibold text-nowrap"><?= e(formatRupiah($harga * $qty)) ?></span>
-              </li>
-            <?php endforeach; ?>
-          </ul>
+          <?php foreach ($grupWarung as $grup) : ?>
+            <div class="mb-3">
+              <h3 class="small fw-bold text-primary mb-2">
+                <i class="bi bi-shop me-1"></i><?= e($grup['warung_name']) ?>
+              </h3>
+              <ul class="list-group list-group-flush">
+                <?php foreach ($grup['items'] as $item) : ?>
+                  <?php
+                  $qty = (int) ($item['qty'] ?? 1);
+                  $harga = (int) ($item['harga'] ?? 0);
+                  $catatan = trim((string) ($item['catatan'] ?? ''));
+                  ?>
+                  <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                      <div class="fw-semibold"><?= e($item['nama'] ?? '') ?></div>
+                      <div class="text-muted small"><?= e((string) $qty) ?> x <?= e(formatRupiah($harga)) ?></div>
+                      <?php if ($catatan !== '') : ?>
+                        <div class="text-muted small">Catatan: <?= e($catatan) ?></div>
+                      <?php endif; ?>
+                    </div>
+                    <span class="fw-semibold text-nowrap"><?= e(formatRupiah($harga * $qty)) ?></span>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          <?php endforeach; ?>
 
           <div class="d-flex justify-content-between mb-2 small">
             <span class="text-muted">Subtotal</span>
             <span class="fw-semibold"><?= e(formatRupiah($subtotal)) ?></span>
           </div>
           <div class="d-flex justify-content-between mb-2 small">
-            <span class="text-muted">Biaya Layanan</span>
+            <span class="text-muted">
+              Biaya Layanan<?= $jumlahWarung > 1 ? ' (' . $jumlahWarung . ' warung)' : '' ?>
+            </span>
             <span class="fw-semibold"><?= e(formatRupiah($biayaLayanan)) ?></span>
           </div>
           <hr>
