@@ -24,12 +24,17 @@ foreach ($items as $item) {
 
     if (!isset($grupWarung[$wId])) {
         $namaW = trim((string) ($item['warung_name'] ?? ''));
-        if ($namaW === '' && $wId > 0) {
+        $lokasiW = '';
+        if ($wId > 0) {
             $warungDb = getWarungById($wId);
-            $namaW = $warungDb['name'] ?? 'Warung';
+            if ($namaW === '') {
+                $namaW = $warungDb['name'] ?? 'Warung';
+            }
+            $lokasiW = trim((string) ($warungDb['canteen_name'] ?? ''));
         }
         $grupWarung[$wId] = [
             'warung_name' => $namaW !== '' ? $namaW : 'Warung',
+            'canteen_name' => $lokasiW,
             'items' => [],
         ];
     }
@@ -79,6 +84,11 @@ require_once __DIR__ . '/../../components/navbar_desktop.php';
             <div class="mb-3">
               <h3 class="small fw-bold text-primary mb-2">
                 <i class="bi bi-shop me-1"></i><?= e($grup['warung_name']) ?>
+                <?php if ($grup['canteen_name'] !== '') : ?>
+                  <span class="text-muted fw-normal ms-1">
+                    · <i class="bi bi-geo-alt me-1"></i><?= e($grup['canteen_name']) ?>
+                  </span>
+                <?php endif; ?>
               </h3>
               <ul class="list-group list-group-flush">
                 <?php foreach ($grup['items'] as $item) : ?>
