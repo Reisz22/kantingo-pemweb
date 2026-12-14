@@ -88,7 +88,7 @@ $_SESSION['user'] = [
 ];
 
 if ($role === 'warung_owner') {
-    flash('success', 'Pendaftaran mitra berhasil! Menunggu persetujuan admin.');
+    flash('success', 'Pendaftaran mitra berhasil! Menunggu persetujuan admin. Silahkan cek secara berkala di halaman menunggu.');
     redirect('frontend/pages/mitra/menunggu.php');
 }
 
